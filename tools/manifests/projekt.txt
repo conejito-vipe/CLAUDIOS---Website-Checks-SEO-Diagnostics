@@ -218,3 +218,7 @@ tests/test_html_validation_grouping.py
 # Paket 27: Befund-Dialog nennt den Grund mit technischen Angaben
 src/claudios/i18n/strings_detail2.py
 tests/test_detail_dialog_facts.py
+tests/test_tls_stapling.py
+tests/test_baseline_tool.py
+tools/baseline.py
+tools/security-baseline.json

@@ -69,6 +69,20 @@ def _scan(snap, options: list[str]) -> dict:
     return scan
 
 
+def _passive(snap) -> dict:
+    """Das passive sslyze-Ergebnis ist für TLS-PRO-001, TLS-OCS-001 und TLS-SCT-001 dasselbe: einmal je Scan laufen lassen."""
+    cached = snap.extra.get("sslyze_passive")
+    if cached is None:
+        cached = _scan(snap, PASSIVE_OPTIONS)
+        snap.extra["sslyze_passive"] = cached
+    return cached
+
+
+def _deployments(scan: dict) -> list[dict]:
+    result = _result(scan, "certificate_info")
+    return [d for d in (result.get("certificate_deployments") if result else None) or [] if isinstance(d, dict)]
+
+
 def _result(scan: dict, key: str) -> dict | None:
     entry = scan.get(key)
     if not isinstance(entry, dict) or entry.get("status") != "COMPLETED":
@@ -137,7 +151,7 @@ def _certificate(scan: dict, url: str) -> list:
        refs=[RFC8996, SSLYZE, "https://ssl-config.mozilla.org/"],
        profiles="sd", source="tool", needs=("sslyze",))
 def protocols(snap):
-    scan = _scan(snap, PASSIVE_OPTIONS)
+    scan = _passive(snap)
     url, out, known = snap.target.url, [], 0
     for key, label, severity in PROTOCOLS:
         names = _accepted(scan, key)
@@ -161,6 +175,80 @@ def protocols(snap):
                      f"{len(weak)} weak ciphers allowed in TLS 1.2", ", ".join(weak[:3])))
     out.extend(_certificate(scan, url))
     return out
+
+
+@check("TLS-OCS-001",
+       title="OCSP-Stapling (Sperrprüfung im Handshake) ## OCSP stapling (revocation check in the handshake)",
+       why="Ohne Stapling fragt der Browser die Zertifizierungsstelle selbst nach dem Sperrstatus. Das kostet Zeit und "
+           "verrät der Zertifizierungsstelle, welche Seite besucht wird. Mit Must-Staple muss der Server die Antwort "
+           "liefern, sonst lehnen Browser die Verbindung ab. ## Without stapling the browser asks the certificate "
+           "authority itself about the revocation status. That costs time and tells the authority which site is "
+           "visited. With Must-Staple the server has to deliver the response, otherwise browsers reject the connection.",
+       method="Wertet die Antwort aus, die der Server im sslyze-Lauf (passiv, ein Handshake) mitliefert. Geprüft wird, "
+              "ob eine OCSP-Antwort gestapelt ist, ob sie erfolgreich ist und ob sie vertrauenswürdig signiert ist. "
+              "Ob der Server Stapling unterstützt, aber nur bei bestimmten Verbindungen liefert, zeigt diese Prüfung "
+              "nicht. ## Evaluates the response that the server sends in the sslyze run (passive, one handshake). It "
+              "checks whether an OCSP response is stapled, whether it is successful and whether it is trusted. It does "
+              "not show whether the server only staples for some connections.",
+       logic="Must-Staple ohne Stapling: Warnung. Kein Stapling: Hinweis. Fehlerhafte oder nicht vertrauenswürdige "
+             "Antwort: Warnung. ## Must-Staple without stapling: warning. No stapling: note. Faulty or untrusted "
+             "response: warning.",
+       fix="Stapling im Webserver aktivieren (Apache: SSLUseStapling on, Nginx: ssl_stapling on mit "
+           "ssl_stapling_verify on). Must-Staple nur setzen, wenn Stapling zuverlässig funktioniert. ## Enable stapling "
+           "in the web server (Apache: SSLUseStapling on, Nginx: ssl_stapling on with ssl_stapling_verify on). Set "
+           "Must-Staple only if stapling works reliably.",
+       refs=["https://www.rfc-editor.org/rfc/rfc6066", "https://www.rfc-editor.org/rfc/rfc7633", SSLYZE],
+       profiles="sd", source="tool", needs=("sslyze",))
+def ocsp_stapling(snap):
+    deployments = _deployments(_passive(snap))
+    if not deployments:
+        raise CheckSkipped("tool_output_unreadable")
+    url, out = snap.target.url, []
+    for dep in deployments:
+        must = dep.get("leaf_certificate_has_must_staple_extension") is True
+        response = dep.get("ocsp_response")
+        if response is None:
+            if must:
+                out.append(F("TLS-OCS-001", S.WARNING, url, "Must-Staple gesetzt, aber der Server liefert keine OCSP-Antwort",
+                             "Must-Staple is set, but the server sends no OCSP response"))
+            else:
+                out.append(F("TLS-OCS-001", S.NOTE, url, "Der Server liefert keine OCSP-Antwort (Stapling) mit",
+                             "The server does not send an OCSP response (stapling)"))
+            continue
+        if isinstance(response, dict) and response.get("response_status") not in (None, "SUCCESSFUL"):
+            out.append(F("TLS-OCS-001", S.WARNING, url, "Die gestapelte OCSP-Antwort ist fehlerhaft",
+                         "The stapled OCSP response is faulty"))
+        elif dep.get("ocsp_response_is_trusted") is False:
+            out.append(F("TLS-OCS-001", S.WARNING, url, "Die gestapelte OCSP-Antwort ist nicht vertrauenswürdig signiert",
+                         "The stapled OCSP response is not trusted"))
+    return out
+
+
+@check("TLS-SCT-001",
+       title="Zertifikats-Transparenz (eingebettete SCT) ## Certificate Transparency (embedded SCT)",
+       why="Öffentliche Zertifikate müssen in Zertifikats-Transparenz-Logs eingetragen sein, sonst akzeptieren Browser "
+           "sie nicht. Der Nachweis (SCT) steckt meist direkt im Zertifikat. ## Public certificates must be logged in "
+           "Certificate Transparency logs, otherwise browsers do not accept them. The proof (SCT) is usually embedded "
+           "in the certificate itself.",
+       method="Zählt die im Zertifikat eingebetteten SCTs im sslyze-Lauf. SCTs, die über eine TLS-Erweiterung oder "
+              "eine OCSP-Antwort kommen, zählt die Prüfung nicht. ## Counts the SCTs embedded in the certificate in the "
+              "sslyze run. SCTs delivered through a TLS extension or an OCSP response are not counted.",
+       logic="Kein eingebetteter SCT: Hinweis. Sonst keine Meldung. ## No embedded SCT: note. Otherwise no finding.",
+       fix="Ein Zertifikat von einer Zertifizierungsstelle beziehen, die SCTs einbettet (Standard bei öffentlichen "
+           "Zertifizierungsstellen). ## Obtain the certificate from a certificate authority that embeds SCTs (standard "
+           "for public certificate authorities).",
+       refs=["https://www.rfc-editor.org/rfc/rfc6962", "https://certificate.transparency.dev/", SSLYZE],
+       profiles="sd", source="tool", needs=("sslyze",))
+def ct_scts(snap):
+    deployments = _deployments(_passive(snap))
+    counts = [d.get("leaf_certificate_signed_certificate_timestamps_count") for d in deployments]
+    counts = [c for c in counts if isinstance(c, int) and not isinstance(c, bool)]
+    if not counts:
+        raise CheckSkipped("tool_output_unreadable")
+    if max(counts) > 0:
+        return []
+    return [F("TLS-SCT-001", S.NOTE, snap.target.url, "Das Zertifikat enthält keine eingebetteten Transparenz-Nachweise (SCT)",
+              "The certificate embeds no Certificate Transparency proofs (SCT)")]
 
 
 @check("TLS-ATK-001",

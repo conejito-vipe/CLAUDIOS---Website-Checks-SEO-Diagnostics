@@ -30,7 +30,7 @@ Without any warranty or guarantee of success.
 - **Privacy:** links to legal notice and privacy policy, third-party services, cookies on first load, consent solution and banner quality
 - **Browser (Chromium via Playwright):** console errors, accessibility with axe-core (WCAG 2.2), responsive layout, loading performance, services loaded later; optional Firefox and WebKit comparison (deep profile)
 - **Level 2 (verified domains only):** exposed files (fixed path list), TLS attack tests, passive analysis with OWASP ZAP, Search Console data
-- **Optional online services (all off by default, expert settings on the scan page):** domain expiry (RDAP), Google Safe Browsing (own key), PageSpeed Insights; local screenshots
+- **Optional online services (all off by default, expert settings on the scan page):** domain expiry (RDAP), Google Safe Browsing (own key), PageSpeed Insights, certificate logs (crt.sh); local screenshots
 
 Reports: ZIP with a prompt for Claude (general or focused on security, SEO, privacy, accessibility or code), CSV, Excel, PDF and an optional comparison with earlier scans (stored only if you switch it on).
 

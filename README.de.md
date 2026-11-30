@@ -30,7 +30,7 @@ Ohne jegliche Gewährleistung oder Erfolgsgarantie.
 - **Datenschutz:** Links auf Impressum und Datenschutzerklärung, externe Dienste, Cookies beim ersten Aufruf, Einwilligungslösung und Qualität des Banners
 - **Browser (Chromium über Playwright):** Konsolenfehler, Barrierefreiheit mit axe-core (WCAG 2.2), responsive Darstellung, Ladeleistung, nachgeladene Dienste; optional Vergleich mit Firefox und WebKit (Profil Tief)
 - **Stufe 2 (nur verifizierte Domains):** frei erreichbare Dateien (feste Pfadliste), TLS-Angriffstests, passive Analyse mit OWASP ZAP, Search-Console-Daten
-- **Optionale Online-Dienste (alle standardmäßig aus, Experteneinstellungen auf der Scan-Seite):** Domainablauf (RDAP), Google Safe Browsing (eigener Schlüssel), PageSpeed Insights; lokale Screenshots
+- **Optionale Online-Dienste (alle standardmäßig aus, Experteneinstellungen auf der Scan-Seite):** Domainablauf (RDAP), Google Safe Browsing (eigener Schlüssel), PageSpeed Insights, Zertifikats-Logs (crt.sh); lokale Screenshots
 
 Berichte: ZIP mit Prompt für Claude (allgemein oder mit Schwerpunkt Sicherheit, SEO, Datenschutz, Barrierefreiheit oder Code), CSV, Excel, PDF und ein optionaler Vergleich mit früheren Scans (wird nur gespeichert, wenn du es einschaltest).
 

@@ -46,11 +46,64 @@ const resolvesPrivate = (host) => {
 const blockedHost = async (host) => isLocalName(host) || (host !== String(input.host || "").toLowerCase() && await resolvesPrivate(host));
 // END-NETGUARD
 const message = (e) => String((e && e.message) || e).slice(0, 200);
+// Menschenähnliche Pausen: zufällige Abstände zwischen Aktionen und zwischen Seitenaufrufen, damit der Server
+// keine Taktmuster sieht. Grenzen kommen aus den Limits (input.pause_ms).
+const PAUSE = input.pause_ms || [4000, 9000];
+const jitter = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+const KEY_STEPS = 12;
+const FOCUSABLE = new Set(["a", "button", "input", "select", "textarea", "summary"]);
+
+// Tastaturbedienung: Tab-Reihenfolge, sichtbarer Fokus und Sprunglink (Aktivierung per Enter).
+async function keyboardProbe(page) {
+  const rec = { steps: [], skip_link: false, skip_link_works: null, error: null };
+  try {
+    await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } window.scrollTo(0, 0); });
+    await sleep(jitter(800, 1500));
+    for (let i = 0; i < KEY_STEPS; i++) {
+      await page.keyboard.press("Tab");
+      await sleep(jitter(250, 600));
+      const s = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body || el === document.documentElement) { return null; }
+        const cs = getComputedStyle(el);
+        let visibleFocus = false;
+        try { visibleFocus = el.matches(":focus-visible"); } catch (e) { visibleFocus = false; }
+        return {
+          tag: el.tagName.toLowerCase(), text: String(el.innerText || el.getAttribute("aria-label") || "").trim().slice(0, 60),
+          href: String(el.getAttribute("href") || "").slice(0, 200),
+          indicator: (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== "none",
+          focus_visible: visibleFocus,
+        };
+      });
+      if (!s) { break; }
+      rec.steps.push(s);
+    }
+    const first = rec.steps[0];
+    if (first && first.href.startsWith("#") && first.href.length > 1) {
+      // Sprunglink erneut vom Seitenanfang aus anspringen und mit Enter aktivieren
+      rec.skip_link = true;
+      await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } window.scrollTo(0, 0); });
+      await sleep(jitter(400, 800));
+      await page.keyboard.press("Tab");
+      await sleep(jitter(250, 600));
+      await page.keyboard.press("Enter");
+      await sleep(jitter(300, 600));
+      rec.skip_link_works = await page.evaluate((id) => {
+        const target = document.getElementById(id);
+        const el = document.activeElement;
+        return !!target && !!el && (el === target || target.contains(el) || el.id === id);
+      }, first.href.slice(1));
+    }
+  } catch (e) {
+    rec.error = message(e);
+  }
+  return rec;
+}
 
 async function checkPage(browser, url, ua) {
   const rec = {
     url, final_url: "", status: null, error: null, console: [], page_errors: [], failed: [], bad_status: [],
-    third_party: {}, insecure_blocked: [], cookies: [], axe: null, axe_error: null, overflow: {}, metrics: {},
+    third_party: {}, insecure_blocked: [], cookies: [], axe: null, axe_error: null, overflow: {}, metrics: {}, keyboard: null,
   };
   const context = await browser.newContext({
     userAgent: ua, viewport: { width: 1280, height: 800 }, serviceWorkers: "block", acceptDownloads: false,
@@ -144,6 +197,8 @@ async function checkPage(browser, url, ua) {
       rec.overflow[String(width)] = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1);
     }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    rec.keyboard = await keyboardProbe(page);
   } catch (e) {
     rec.error = message(e);
   } finally {
@@ -164,7 +219,7 @@ async function checkPage(browser, url, ua) {
       result.browser + " Safari/537.36 " + input.ua_suffix;
     for (const url of input.urls) {
       result.pages.push(await checkPage(browser, url, ua));
-      await sleep(700);
+      await sleep(jitter(PAUSE[0], PAUSE[1]));
     }
   } catch (e) {
     result.error = message(e);

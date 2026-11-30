@@ -42,26 +42,31 @@ jobs:
               echo "::error title=$1::$(head -c 800 "$3" | tr '\n' ' ')"
             fi
           }
-          bandit -r src -ll -q > /tmp/bandit.txt 2>&1
-          report "bandit (Python-Code)" $? /tmp/bandit.txt
-          pip-audit -r /tmp/freeze.txt --no-deps > /tmp/pipaudit.txt 2>&1
-          report "pip-audit (Programm)" $? /tmp/pipaudit.txt
+          # Basislinie (tools/security-baseline.json): bekannte, akzeptierte Funde blockieren nicht, neue schon.
+          bandit -r src -ll -q -f json -o /tmp/bandit.json >/dev/null 2>&1
+          python tools/baseline.py check bandit /tmp/bandit.json tools/security-baseline.json > /tmp/bandit.txt 2>&1
+          report "bandit (Python-Code, neue Funde)" $? /tmp/bandit.txt
+          pip-audit -r /tmp/freeze.txt --no-deps -f json -o /tmp/pipaudit.json >/dev/null 2>&1
+          python tools/baseline.py check pip-audit /tmp/pipaudit.json tools/security-baseline.json > /tmp/pipaudit.txt 2>&1
+          report "pip-audit (Programm, neue Funde)" $? /tmp/pipaudit.txt
           python - <<'PY'
           import json, pathlib
           text = json.load(open("src/claudios/components/pip-sslyze.json"))["requirements"]
           pathlib.Path("/tmp/sslyze-req.txt").write_text(text)
           PY
           echo "::notice title=sslyze gepinnt::$(grep -E '^(sslyze|cryptography|nassl)==' /tmp/sslyze-req.txt | tr '\n' ' ')"
-          pip-audit -r /tmp/sslyze-req.txt --no-deps --disable-pip > /tmp/sslyze-audit.txt 2>&1
-          report "pip-audit (sslyze)" $? /tmp/sslyze-audit.txt
+          pip-audit -r /tmp/sslyze-req.txt --no-deps --disable-pip -f json -o /tmp/sslyze-audit.json >/dev/null 2>&1
+          python tools/baseline.py check pip-audit /tmp/sslyze-audit.json tools/security-baseline.json > /tmp/sslyze-audit.txt 2>&1
+          report "pip-audit (sslyze, neue Funde)" $? /tmp/sslyze-audit.txt
           for pair in "package.json:package-lock.json" "pw-package.json:pw-package-lock.json"; do
             PKG=${pair%%:*}
             LOCK=${pair##*:}
             mkdir -p "/tmp/n-$PKG"
             cp "$D/npm/$PKG" "/tmp/n-$PKG/package.json"
             cp "$D/npm/$LOCK" "/tmp/n-$PKG/package-lock.json"
-            (cd "/tmp/n-$PKG" && npm audit --audit-level=high) > "/tmp/npm-$PKG.txt" 2>&1
-            report "npm audit ($LOCK)" $? "/tmp/npm-$PKG.txt"
+            (cd "/tmp/n-$PKG" && npm audit --audit-level=high --json) > "/tmp/npm-$PKG.json" 2>/dev/null
+            python tools/baseline.py check npm-audit "/tmp/npm-$PKG.json" tools/security-baseline.json > "/tmp/npm-$PKG.txt" 2>&1
+            report "npm audit ($LOCK, neue Funde)" $? "/tmp/npm-$PKG.txt"
           done
           exit $FAIL
 

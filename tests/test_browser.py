@@ -273,3 +273,48 @@ def test_playwright_is_part_of_the_lock_before_npm_tools():
     assert "playwright" in names and names.index("playwright") < names.index("npm-tools")
     assert PLAYWRIGHT.kind == "playwright" and PLAYWRIGHT.depends == ("node",)
     assert not PLAYWRIGHT.url and not PLAYWRIGHT.sha256
+
+
+def _kb_page(steps, skip_link=False, skip_works=None, error=None):
+    return {**CLEAN, "keyboard": {"steps": steps, "skip_link": skip_link, "skip_link_works": skip_works,
+                                  "error": error}}
+
+
+GOOD_STEP = {"tag": "a", "text": "Start", "href": "/start", "indicator": True, "focus_visible": True}
+BAD_STEP = {"tag": "a", "text": "Kontakt", "href": "/kontakt", "indicator": False, "focus_visible": True}
+
+
+def test_keyboard_measurement_flags_focus_without_indicator(with_script, monkeypatch):
+    found, executed = run(FakeBrowser([_kb_page([GOOD_STEP, BAD_STEP, BAD_STEP])]), monkeypatch)
+    kb = [f for f in found if f.check_id == "BRW-KEY-001"]
+    assert len(kb) == 1 and kb[0].severity == S.WARNING and "2 von 3" in kb[0].msg_de
+    assert executed["BRW-KEY-001"] == "ran"
+
+
+def test_keyboard_skip_link_that_does_not_work_is_a_note(with_script, monkeypatch):
+    skip = {"tag": "a", "text": "Zum Inhalt", "href": "#main", "indicator": True, "focus_visible": True}
+    found, _ = run(FakeBrowser([_kb_page([skip, GOOD_STEP], skip_link=True, skip_works=False)]), monkeypatch)
+    assert pairs([f for f in found if f.check_id == "BRW-KEY-001"]) == {("BRW-KEY-001", S.NOTE)}
+    found, _ = run(FakeBrowser([_kb_page([skip, GOOD_STEP], skip_link=True, skip_works=True)]), monkeypatch)
+    assert [f for f in found if f.check_id == "BRW-KEY-001"] == []
+
+
+def test_keyboard_errors_and_missing_data_are_not_findings(with_script, monkeypatch):
+    found, executed = run(FakeBrowser([_kb_page([], error="focus failed"), CLEAN]), monkeypatch)
+    assert [f for f in found if f.check_id == "BRW-KEY-001"] == []
+    assert executed["BRW-KEY-001"] == "ran"
+
+
+def test_pauses_between_requests_come_from_the_limits(with_script, monkeypatch):
+    from claudios.core.limits import LIMITS
+    fake = FakeBrowser([CLEAN])
+    run(fake, monkeypatch)
+    _, payload, _ = fake.calls[0]
+    assert payload["pause_ms"] == [int(LIMITS.browser_pause_min_seconds * 1000), int(LIMITS.browser_pause_max_seconds * 1000)]
+    assert payload["pause_ms"][0] >= 3000
+
+
+def test_probe_script_keeps_human_pacing_and_keyboard_probe():
+    root = Path(__file__).resolve().parent.parent
+    text = (root / "src" / "claudios" / "components" / "npm" / "browser_probe.js").read_text("utf-8")
+    assert "keyboardProbe" in text and "jitter(PAUSE[0], PAUSE[1])" in text and "sleep(700)" not in text

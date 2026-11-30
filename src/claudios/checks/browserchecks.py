@@ -161,6 +161,47 @@ def responsive(snap):
     return out
 
 
+@check("BRW-KEY-001",
+       title="Tastaturbedienung im Browser (gemessen) ## Keyboard operation in the browser (measured)",
+       why="Wer ohne Maus arbeitet, muss sehen, wo der Fokus gerade ist, und mit einem Sprunglink direkt zum Inhalt "
+           "springen können. Die statische Prüfung HTM-KEY-001 erkennt nur Hinweise im Quelltext, hier wird der Fokus "
+           "wirklich durchgetabt. ## Keyboard users must see where the focus is and be able to jump straight to the "
+           "content with a skip link. The static check HTM-KEY-001 only finds hints in the source; here the focus is "
+           "really tabbed through.",
+       method="Drückt in der Browser-Stichprobe zwölfmal die Tab-Taste, mit menschenähnlichen Pausen, und prüft bei jedem "
+              "Tab-Stopp, ob eine sichtbare Fokusmarkierung gezeichnet wird. Ist der erste Tab-Stopp ein Sprunglink, "
+              "wird er mit Enter aktiviert und geprüft, ob der Fokus am Ziel landet. ## Presses Tab twelve times with "
+              "human-like pauses and checks at each stop whether a visible focus indicator is drawn. If the first stop "
+              "is a skip link, it is activated with Enter and checked whether the focus lands on the target.",
+       logic="Tab-Stopp ohne sichtbare Fokusmarkierung: Warnung. Sprunglink, der nicht zum Ziel führt: Hinweis. "
+             "## Tab stop without visible focus indicator: warning. Skip link that does not lead to the target: note.",
+       fix="Fokus mit :focus-visible gestalten statt ihn zu entfernen; den Sprunglink als erstes Element einbauen und "
+           "auf eine existierende Zielmarke (id) verweisen. ## Style the focus with :focus-visible instead of removing "
+           "it; put the skip link first and point it at an existing target id.",
+       refs=["https://www.w3.org/WAI/WCAG22/quickref/#focus-visible", "https://www.w3.org/WAI/WCAG22/quickref/#bypass-blocks",
+             PLAYWRIGHT],
+       profiles="sd", source="tool", needs=NEEDS)
+def keyboard_browser(snap):
+    out = []
+    for p in _pages(snap):
+        if p.get("error"):
+            continue
+        kb = p.get("keyboard") or {}
+        if kb.get("error") or not kb.get("steps"):
+            continue
+        url = p.get("url", snap.target.url)
+        steps = kb["steps"]
+        missing = [s for s in steps if not s.get("indicator")]
+        if missing:
+            out.append(F("BRW-KEY-001", S.WARNING, url,
+                         f"Fokus ohne sichtbare Markierung bei {len(missing)} von {len(steps)} Tab-Stopps",
+                         f"Focus without visible indicator at {len(missing)} of {len(steps)} tab stops"))
+        if kb.get("skip_link") and kb.get("skip_link_works") is False:
+            out.append(F("BRW-KEY-001", S.NOTE, url, "Der Sprunglink führt nicht zum Hauptinhalt",
+                         "The skip link does not lead to the main content"))
+    return out
+
+
 @check("BRW-PRF-001",
        title="Ladeleistung im Browser (Labormessung) ## Loading performance in the browser (lab measurement)",
        why="Langsam ladende oder springende Seiten verlieren Besucher und werden von Google schlechter bewertet "

@@ -9,6 +9,7 @@ CLAUDIOS talks only to the website you check. Services that send data to third p
 | RDAP (domain expiry) | `data.iana.org`, then the RDAP server of the top-level domain | the registrable domain | IP address, user agent |
 | Safe Browsing | `safebrowsing.googleapis.com` | up to 5 addresses of the website without parameters, plus your API key | IP address, the addresses |
 | PageSpeed Insights | `www.googleapis.com` | the address of the home page, plus your API key if one is stored | IP address; Google fetches the page itself |
+| Certificate logs (crt.sh, SEC-CTL-001) | `crt.sh` | the registrable domain only | IP address; crt.sh sees the request, it is slow |
 
 ## Protection
 

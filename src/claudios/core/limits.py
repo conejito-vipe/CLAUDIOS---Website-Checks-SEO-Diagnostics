@@ -61,6 +61,8 @@ class Limits:
     sslyze_timeout_seconds: float = 300.0
     browser_sample_standard: int = 10
     browser_sample_deep: int = 25
+    browser_pause_min_seconds: float = 4.0  # Pause zwischen zwei Seitenaufrufen (menschenähnlich, gegen IP-Sperren)
+    browser_pause_max_seconds: float = 9.0
     gsc_inspections: int = 10               # URL-Inspektionen je Scan (Search Console)
     cooldown_seconds: int = 30              # Abkühlzeit zwischen zwei Scans
     scans_per_hour: int = 5

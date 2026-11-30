@@ -9,6 +9,7 @@ CLAUDIOS spricht grundsätzlich nur mit der geprüften Website. Dienste, die Dat
 | RDAP (Domainablauf) | `data.iana.org`, dann der RDAP-Server der Endung | die registrierbare Domain | IP-Adresse, User-Agent |
 | Safe Browsing | `safebrowsing.googleapis.com` | bis zu 5 Adressen der Website ohne Parameter, dazu dein API-Schlüssel | IP-Adresse, die Adressen |
 | PageSpeed Insights | `www.googleapis.com` | die Adresse der Startseite, dazu dein API-Schlüssel, falls gespeichert | IP-Adresse; Google ruft die Seite selbst ab |
+| Zertifikats-Logs (crt.sh, SEC-CTL-001) | `crt.sh` | nur die registrierbare Domain | IP-Adresse; crt.sh sieht die Anfrage, antwortet oft langsam |
 
 ## Schutz
 

@@ -9,6 +9,9 @@ Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 - **New check (active, level 2):** CMS extra paths for WordPress and Joomla (`SEC-CMX-001`), in its own probe `probe_cms` and in the reviewed list of active checks.
 - **Gatekeeper:** one plain http request without following redirects (only for the own domain, to test the http variant) and the single request header `Sec-GPC`; everything else stays refused.
 - **Mac:** download-based tools run on the Mac (see 1.0.0).
+- **Browser check (measured):** keyboard operation in the browser sample: Tab stops, visible focus, skip link (`BRW-KEY-001`). The browser run now pauses randomly between page requests (4 to 9 seconds, limits in `core/limits.py`) and simulates single tab presses, to avoid blocking by the server.
+- **TLS checks (sslyze, same run):** OCSP stapling and Must-Staple (`TLS-OCS-001`), embedded certificate transparency proofs (`TLS-SCT-001`). The passive sslyze run is shared by the TLS checks.
+- **CI baseline:** `tools/security-baseline.json` with `tools/baseline.py`. The security workflow fails only on findings that are not in the baseline.
 
 ## 1.0.0 (unreleased)
 

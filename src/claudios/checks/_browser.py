@@ -60,7 +60,8 @@ def _run(snap) -> dict:
     if node is None or not script.is_file():
         raise CheckSkipped("tool_not_found")
     payload = {"urls": urls, "host": snap.target.host, "registrable": snap.target.registrable,
-               "ip": _pin_ip(snap), "ua_suffix": USER_AGENT, "axe": True}
+               "ip": _pin_ip(snap), "ua_suffix": USER_AGENT, "axe": True,
+               "pause_ms": [int(LIMITS.browser_pause_min_seconds * 1000), int(LIMITS.browser_pause_max_seconds * 1000)]}
     timeout = min(LIMITS.browser_timeout_seconds * len(urls) + 120.0, 1800.0)
     with tempfile.TemporaryDirectory(dir=paths.cache_dir()) as tmp:
         source, target = Path(tmp) / "in.json", Path(tmp) / "out.json"
