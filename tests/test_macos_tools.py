@@ -73,7 +73,8 @@ def test_a_tar_gz_is_unpacked_with_links_and_the_run_permission(tmp_path):
     out = tmp_path / "out"
     out.mkdir()
     manager.extract(src, out, True)
-    assert os.access(out / "bin" / "node", os.X_OK) and not os.access(out / "lib" / "npm" / "cli.js", os.X_OK)
+    if os.name != "nt":  # Windows kennt keine Ausführungsbits
+        assert os.access(out / "bin" / "node", os.X_OK) and not os.access(out / "lib" / "npm" / "cli.js", os.X_OK)
     assert (out / "bin" / "npm").is_symlink() and (out / "bin" / "npm").read_bytes() == b"y"
 
 
@@ -111,7 +112,8 @@ def test_a_zip_keeps_the_run_permission(tmp_path):
     out = tmp_path / "out"
     out.mkdir()
     manager.extract(src, out, False)
-    assert os.access(out / "zap.sh", os.X_OK) and not os.access(out / "zap.jar", os.X_OK)
+    if os.name != "nt":  # Windows kennt keine Ausführungsbits
+        assert os.access(out / "zap.sh", os.X_OK) and not os.access(out / "zap.jar", os.X_OK)
 
 
 def test_npm_is_found_in_the_mac_layout(tmp_path):
