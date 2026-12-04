@@ -1,0 +1,35 @@
+# Baut die Website im Ordner docs/ aus dem Quellcode und veröffentlicht sie bei jedem Release auf Cloudflare Pages.
+# Nur index.html und assets/ werden veröffentlicht, die Markdown-Dateien in docs/ nicht.
+# Benötigte Repo-Secrets: CLOUDFLARE_API_TOKEN (Pages: Bearbeiten) und CLOUDFLARE_ACCOUNT_ID.
+name: Docs-Website
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prüfkatalog aus dem Quellcode erzeugen
+        run: python3 tools/build_site.py --repo . --site docs
+      - name: Veröffentlichungsordner vorbereiten
+        run: |
+          rm -rf site-out && mkdir site-out
+          cp docs/index.html site-out/
+          cp -r docs/assets site-out/
+      - name: Auf Cloudflare Pages veröffentlichen
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site-out --project-name=conejito-claudios --branch=main

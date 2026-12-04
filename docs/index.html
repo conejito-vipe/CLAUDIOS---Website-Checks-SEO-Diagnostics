@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>CLAUDIOS – Website-Checks, SEO &amp; Diagnostics</title>
+
+  <meta
+    name="description"
+    content="CLAUDIOS: Desktop-App für Windows und macOS mit 118 Website-Prüfungen für SEO, Diagnose, Sicherheit und Barrierefreiheit."
+  >
+
+  <meta name="theme-color" content="#0a1822">
+  <meta name="color-scheme" content="dark">
+
+  <link rel="icon" href="assets/logo-full.png" type="image/png">
+  <link rel="stylesheet" href="assets/styles.css">
+
+  <script src="assets/script.js" defer></script>
+</head>
+
+<body id="top">
+  <a
+    class="skip-link"
+    href="#intro"
+    data-en="Skip to content"
+  >Zum Inhalt springen</a>
+
+  <nav class="pswitch" aria-label="Weitere Projekte" data-aria-en="Other projects">
+    <span class="pswitch-label" data-en="Projects">Projekte</span>
+    <a href="https://conejito-chronik.pages.dev/">CONEJITO Chronik</a>
+    <a href="https://conejito-claudia.pages.dev/">CLAUDIA</a>
+    <a href="https://conejito-admin.pages.dev/">CONEJITO Admin</a>
+  </nav>
+
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="CLAUDIOS">
+        <img src="assets/logo-full.png" alt="" width="1024" height="559">
+        <span>CLAUDIOS</span>
+      </a>
+
+      <nav
+        class="menu"
+        aria-label="Hauptnavigation"
+        data-aria-en="Main navigation"
+      >
+        <a href="#intro" data-en="Overview">Überblick</a>
+        <a href="#ablauf" data-en="Workflow">Ablauf</a>
+        <a href="#plattformen" data-en="Platforms">Plattformen</a>
+        <a href="#pruefungen" data-en="Checks">Prüfkatalog</a>
+        <a href="#dienste" data-en="Services">Dienste</a>
+        <a href="#sicherheit" data-en="Security">Sicherheit</a>
+        <a href="#technik" data-en="Technology">Technik</a>
+        <a href="#grenzen" data-en="Limits">Grenzen</a>
+        <a href="#dashboard" data-en="Figures">Zahlen</a>
+        <a class="cta" href="#download">Download</a>
+      </nav>
+
+      <div
+        class="lang"
+        role="group"
+        aria-label="Sprache"
+        data-aria-en="Language"
+      >
+        <button type="button" data-lang="de" aria-pressed="true">DE</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="wrap">
+      <img
+        id="hero-image"
+        class="banner is-logo"
+        src="assets/logo-full.png"
+        alt="CLAUDIOS – Website Checks, SEO &amp; Diagnostics"
+        width="1024"
+        height="559"
+        fetchpriority="high"
+      >
+
+      <div class="hint">
+        <span
+          data-en="Logo missing? Select an image or drag it here. Your selection stays local."
+        >Logo fehlt? Bild auswählen oder hierher ziehen. Die Auswahl bleibt lokal.</span>
+
+        <label class="btn small" for="banner-file" data-en="Choose image">
+          Bild auswählen
+        </label>
+
+        <input
+          id="banner-file"
+          class="visually-hidden"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+          aria-label="Bild auswählen"
+          data-aria-en="Choose image"
+        >
+      </div>
+
+      <p id="banner-status" class="image-status" role="status"></p>
+
+      <a class="scroll-link" href="#intro" data-en="↓ Explore CLAUDIOS">
+        ↓ CLAUDIOS entdecken
+      </a>
+    </div>
+  </div>
+
+  <main>
+    <section id="intro" class="intro">
+      <div class="wrap">
+        <p
+          class="eyebrow"
+          data-en="Website Checks · SEO · Diagnostics"
+        >Website-Prüfungen · SEO · Diagnose</p>
+
+        <p class="release" data-en="Version 1.1.0 · released">
+          Version 1.1.0 · veröffentlicht
+        </p>
+
+        <h1
+          data-en="Understand websites. Find problems. Make targeted improvements."
+        >Webseiten verstehen. Probleme erkennen. Gezielt verbessern.</h1>
+
+        <p
+          class="intro-text"
+          data-en="CLAUDIOS is a desktop app for Windows and macOS with 118 checks for SEO, diagnostics, security and accessibility. Check metadata includes explanations, methods, evaluation logic, suggested fixes and references."
+        >
+          CLAUDIOS ist eine Desktop-App für Windows und macOS mit
+          118 Prüfungen für SEO, Diagnose, Sicherheit und
+          Barrierefreiheit. Zu den Prüfmetadaten gehören Begründungen,
+          Methoden, Prüflogik, Lösungsvorschläge und Quellen.
+        </p>
+
+        <p
+          class="intro-text"
+          data-en="Network requests pass through a central gatekeeper. External services are disabled by default. Pro and admin features are connected to CONEJITO."
+        >
+          Netzwerkzugriffe laufen über einen zentralen Gatekeeper.
+          Externe Dienste sind standardmäßig ausgeschaltet.
+          Pro- und Admin-Funktionen sind an CONEJITO angebunden.
+        </p>
+
+        <div class="btns">
+          <a class="btn primary big" href="#download" data-en="Download">
+            Herunterladen
+          </a>
+          <a class="btn" href="#pruefungen" data-en="View check catalogue">
+            Prüfkatalog ansehen
+          </a>
+          <a class="btn" href="#grenzen" data-en="Honest limitations">
+            Ehrliche Grenzen
+          </a>
+        </div>
+
+        <div class="stats">
+          <div class="stat is-accent">
+            <strong>118</strong>
+            <span data-en="Checks in the application">
+              Prüfungen in der Anwendung
+            </span>
+          </div>
+
+          <div class="stat">
+            <strong>2</strong>
+            <span data-en="Target platforms">Zielplattformen</span>
+            <small>Windows · macOS arm64</small>
+          </div>
+
+          <div class="stat">
+            <strong>4</strong>
+            <span data-en="Optional external services">
+              Optionale externe Dienste
+            </span>
+          </div>
+
+          <div class="stat">
+            <strong>DE / EN</strong>
+            <span data-en="Languages">Sprachen</span>
+          </div>
+        </div>
+
+        <noscript>
+          <p class="callout">
+            JavaScript ist ausgeschaltet. Sprachumschaltung, Prüfkatalog,
+            Bildauswahl und GitHub-Dashboard benötigen JavaScript.
+            / JavaScript is disabled. Language switching, the catalogue,
+            image selection and GitHub figures require JavaScript.
+          </p>
+        </noscript>
+      </div>
+    </section>
+
+    <section id="ablauf" class="band alt">
+      <div class="wrap">
+        <p class="eyebrow" data-en="Workflow">Ablauf</p>
+        <h2 data-en="Four steps to a clearer picture">
+          In vier Schritten zu mehr Klarheit
+        </h2>
+        <p class="lead" data-en="From the website address to a suggested fix.">
+          Von der Adresse bis zum Lösungsvorschlag.
+        </p>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="no" aria-hidden="true">01</span>
+            <h3 data-en="Enter an address">Adresse eingeben</h3>
+            <p data-en="Enter the address of the website you want to check.">
+              Gib die Adresse der Webseite ein, die geprüft werden soll.
+            </p>
+          </li>
+
+          <li class="step">
+            <span class="no" aria-hidden="true">02</span>
+            <h3 data-en="Run checks">Prüfen</h3>
+            <p
+              data-en="Probes collect data. The gatekeeper restricts network requests according to fixed rules."
+            >
+              Probes sammeln Daten. Der Gatekeeper beschränkt
+              Netzwerkzugriffe nach festen Regeln.
+            </p>
+          </li>
+
+          <li class="step">
+            <span class="no" aria-hidden="true">03</span>
+            <h3 data-en="Understand">Verstehen</h3>
+            <p
+              data-en="Explanations, methods, evaluation logic and references help you interpret findings."
+            >
+              Begründungen, Methoden, Prüflogik und Quellen helfen
+              dir, Befunde einzuordnen.
+            </p>
+          </li>
+
+          <li class="step">
+            <span class="no" aria-hidden="true">04</span>
+            <h3 data-en="Fix">Beheben</h3>
+            <p
+              data-en="Suggested fixes help you address the problems that were found."
+            >
+              Lösungsvorschläge helfen dir, gefundene Probleme
+              gezielt anzugehen.
+            </p>
+          </li>
+        </ol>
+
+        <p class="totop">
+          <a href="#top" data-en="↑ Back to top">↑ Nach oben</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="plattformen" class="band">
+      <div class="wrap">
+        <p class="eyebrow" data-en="Platforms">Plattformen</p>
+        <h2>Windows &amp; macOS</h2>
+
+        <p
+          class="lead"
+          data-en="Desktop packages with clearly documented platform limitations."
+        >
+          Desktop-Pakete mit klar dokumentierten Plattformgrenzen.
+        </p>
+
+        <div class="sys-list">
+          <article class="panel">
+            <h3>Windows</h3>
+            <dl class="wwh">
+              <dt data-en="Package">Paket</dt>
+              <dd data-en="Installer built with Inno Setup">
+                Installer mit Inno Setup
+              </dd>
+
+              <dt data-en="Signature">Signatur</dt>
+              <dd
+                data-en="The installer is unsigned. Windows SmartScreen may display a warning."
+              >
+                Der Installer ist nicht signiert.
+                Windows SmartScreen kann warnen.
+              </dd>
+
+              <dt data-en="Updates">Updates</dt>
+              <dd data-en="Follow the instructions in the relevant release.">
+                Hinweise im jeweiligen Release beachten.
+              </dd>
+            </dl>
+          </article>
+
+          <article class="panel">
+            <h3>macOS</h3>
+            <dl class="wwh">
+              <dt data-en="Package">Paket</dt>
+              <dd data-en="App for Apple Silicon, arm64">
+                App für Apple Silicon, arm64
+              </dd>
+
+              <dt data-en="Included">Umfang</dt>
+              <dd data-en="Checks, Keychain integration, tools and sslyze">
+                Prüfungen, Keychain-Anbindung, Tools und sslyze
+              </dd>
+
+              <dt data-en="Limitations">Grenzen</dt>
+              <dd data-en="Not notarized, no automatic updates, no Intel build">
+                Nicht notarisiert, kein Auto-Update, kein Intel-Build
+              </dd>
+            </dl>
+          </article>
+        </div>
+
+        <aside class="panel">
+          <h3 data-en="Mac test feedback wanted">Mac-Testdaten gesucht</h3>
+          <p
+            data-en="A user smoke test on a physical Mac is still pending. Please do not publish passwords, licence keys or personal data."
+          >
+            Der Smoketest durch Nutzer auf einem echten Mac steht aus.
+            Bitte keine Passwörter, Lizenzschlüssel oder persönlichen
+            Daten veröffentlichen.
+          </p>
+          <ul class="issue-list">
+            <li>
+              <a
+                href="https://github.com/conejito-vipe/CLAUDIOS---Website-Checks-SEO-Diagnostics/issues/11"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-en="Mac smoke test – Issue #11"
+              >Mac-Smoketest – Issue #11</a>
+            </li>
+          </ul>
+        </aside>
+
+        <p class="totop">
+          <a href="#top" data-en="↑ Back to top">↑ Nach oben</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="pruefungen" class="band alt">
+      <div class="wrap">
+        <p class="eyebrow" data-en="Check catalogue">Prüfkatalog</p>
+        <h2 data-en="A closer look at the checks">
+          Die Prüfungen im Detail
+        </h2>
+
+        <p
+          class="lead"
+          data-en="Search all 118 checks and open a card for details: purpose, method, evaluation logic, suggested fix and sources."
+        >
+          Suche in allen 118 Prüfungen und öffne eine Karte für Details:
+          Zweck, Methode, Prüflogik, Lösungsvorschlag und Quellen.
+        </p>
+
+        <p
+          class="callout"
+          data-en="The catalogue is generated from the application source code at each release."
+        >
+          Der Katalog wird bei jedem Release aus dem Quellcode der
+          Anwendung erzeugt.
+        </p>
+
+        <div class="searchbox">
+          <label class="visually-hidden" for="check-search" data-en="Search checks">
+            Prüfungen durchsuchen
+          </label>
+          <input
+            id="check-search"
+            type="search"
+            placeholder="ID oder Begriff suchen …"
+            autocomplete="off"
+          >
+          <kbd aria-hidden="true">/</kbd>
+          <button
+            id="search-clear"
+            class="sclear"
+            type="button"
+            aria-label="Suche löschen"
+            data-aria-en="Clear search"
+            hidden
+          >×</button>
+        </div>
+
+        <div class="filters">
+          <span
+            class="fg-label"
+            data-en="Groups and search"
+          >Gruppen und Suche</span>
+          <button
+            id="catalog-reset"
+            class="chip"
+            type="button"
+            data-en="Reset filters"
+          >Filter zurücksetzen</button>
+        </div>
+
+        <p id="catalog-result" class="result-info" role="status"></p>
+
+        <div class="catalog">
+          <div
+            id="catalog-groups"
+            class="gnav"
+            role="group"
+            aria-label="Prüfgruppen"
+            data-aria-en="Check groups"
+          ></div>
+          <div id="catalog-cards" class="check-grid"></div>
+        </div>
+
+        <p class="totop">
+          <a href="#top" data-en="↑ Back to top">↑ Nach oben</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="dienste" class="band">
+      <div class="wrap">
+        <p class="eyebrow" data-en="External services">Externe Dienste</p>
+        <h2 data-en="Four services. All disabled by default.">
+          Vier Dienste. Alle standardmäßig aus.
+        </h2>
+
+        <p
+          class="lead"
+          data-en="Enabling a service requires confirmation. Requests pass through the gatekeeper."
+        >
+          Einschalten nur mit Bestätigung.
+          Abrufe erfolgen über den Gatekeeper.
+        </p>
+
+        <div class="grid grid--2">
+          <article class="panel">
+            <h3>RDAP</h3>
+            <p data-en="Domain registration data.">
+              Registrierungsdaten von Domains.
+            </p>
+          </article>
+          <article class="panel">
+            <h3>Safe Browsing</h3>
+            <p data-en="Checks against Google’s list of dangerous websites.">
+              Abgleich mit Googles Liste gefährlicher Seiten.
+            </p>
+          </article>
+          <article class="panel">
+            <h3>PageSpeed</h3>
+            <p data-en="Analysis using Google PageSpeed.">
+              Analyse über Google PageSpeed.
+            </p>
+          </article>
+          <article class="panel">
+            <h3>crt.sh</h3>
+            <p data-en="Certificate Transparency. Related check: SEC-CTL-001.">
+              Zertifikats-Transparenz. Zugehörige Prüfung: SEC-CTL-001.
+            </p>
+          </article>
+        </div>
+
+        <p class="totop">
+          <a href="#top" data-en="↑ Back to top">↑ Nach oben</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="sicherheit" class="band alt">
+      <div class="wrap">
+        <p class="eyebrow" data-en="Security">Sicherheit</p>
+        <h2 data-en="Rules instead of unrestricted requests">
+          Feste Regeln statt beliebiger Zugriffe
+        </h2>
+
+        <p
+          class="lead"
+          data-en="These rules apply to the desktop application. Known limitations are listed below."
+        >
+          Diese Regeln betreffen die Desktop-Anwendung.
+          Bekannte Einschränkungen sind weiter unten aufgeführt.
+        </p>
+
+        <div class="grid grid--3">
+          <article class="panel">
+            <h3 data-en="HTTPS by default">HTTPS als Regel</h3>
+            <p
+              data-en="The documented exception is one HTTP request with plain=True, without redirects."
+            >
+              Dokumentierte Ausnahme: eine einzelne HTTP-Anfrage
+              mit plain=True, ohne Weiterleitung.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="Same site">Gleiche Site</h3>
+            <p
+              data-en="Requests are IP-bound and restricted to the same site. External hosts require external=True."
+            >
+              Zugriffe sind IP-gebunden und auf dieselbe Site
+              beschränkt. Fremde Hosts benötigen external=True.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="Minimal headers">Minimale Header</h3>
+            <p data-en="Sec-GPC is the additional header specified by the policy.">
+              Sec-GPC ist als zusätzlicher Header vorgesehen.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="Restrict active checks">Aktive Prüfungen begrenzen</h3>
+            <p
+              data-en="Active checks require a probe with MIN_LEVEL >= 2 and an entry in tests/test_abuse_protection.py."
+            >
+              Aktive Prüfungen benötigen eine Probe mit
+              MIN_LEVEL &gt;= 2 und einen Eintrag in
+              tests/test_abuse_protection.py.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="Skipped does not mean passed">
+              Übersprungen ist nicht bestanden
+            </h3>
+            <p
+              data-en="CheckSkipped never counts as passed. A skipped check is not, on its own, evidence of a website error either."
+            >
+              CheckSkipped zählt nie als bestanden. Ein übersprungener
+              Check allein belegt aber auch keinen Website-Fehler.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="Licence data stays local">Lizenzdaten bleiben lokal</h3>
+            <p
+              data-en="Licence keys, control files and administrative settings must not be published on GitHub."
+            >
+              Lizenzschlüssel, Schaltdateien und Verwaltungs-Einstellungen
+              gehören nicht auf GitHub.
+            </p>
+          </article>
+        </div>
+
+        <p class="totop">
+          <a href="#top" data-en="↑ Back to top">↑ Nach oben</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="technik" class="band">
+      <div class="wrap">
+        <p class="eyebrow" data-en="Technology">Technik</p>
+        <h2 data-en="What runs behind the scenes">
+          Was im Hintergrund läuft
+        </h2>
+        <p
+          class="lead"
+          data-en="Python, a PySide6 interface, asynchronous probes and a central gatekeeper."
+        >
+          Python, PySide6-Oberfläche, asynchrone Probes
+          und ein zentraler Gatekeeper.
+        </p>
+
+        <ol class="chain">
+          <li>
+            <strong>checks/*.py</strong>
+            <span data-en="118 registered checks">118 registrierte Prüfungen</span>
+          </li>
+          <li>
+            <strong>core/probe_*.py</strong>
+            <span data-en="Collect data">Daten sammeln</span>
+          </li>
+          <li>
+            <strong>core/net.py</strong>
+            <span data-en="Network gatekeeper">Netzwerk-Gatekeeper</span>
+          </li>
+          <li>
+            <strong>core/services.py</strong>
+            <span data-en="Optional external services">Optionale externe Dienste</span>
+          </li>
+        </ol>
+
+        <div class="grid grid--2">
+          <article class="panel">
+            <h3 data-en="Checking engine">Prüf-Engine</h3>
+            <p
+              data-en="Registration uses the @check decorator. Metadata includes id, title, why, method, logic, fix, refs, profiles, kind, source and needs."
+            >
+              Registrierung per @check-Dekorator. Metadaten:
+              id, title, why, method, logic, fix, refs,
+              profiles, kind, source und needs.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3>Probes</h3>
+            <p
+              data-en="Collect data once and reuse it across checks. Interface: NAME, MIN_LEVEL, async collect(gk, snap, resolver)."
+            >
+              Daten einmal sammeln und für mehrere Prüfungen nutzen.
+              Schnittstelle: NAME, MIN_LEVEL,
+              async collect(gk, snap, resolver).
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="Browser checks">Browserprüfungen</h3>
+            <p>
+              BRW-CON-001 · BRW-AXE-001 · BRW-RSP-001 ·
+              BRW-PRF-001 · BRW-KEY-001 · PRV-BRW-001
+            </p>
+            <p
+              data-en="Keyboard measurement is implemented. Tab is pressed individually; page visits are separated by random pauses of 4–9 seconds."
+            >
+              Die Tastaturmessung ist implementiert. Tab wird
+              einzeln gedrückt; zwischen Seitenaufrufen liegen
+              zufällige Pausen von 4–9 Sekunden.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="TLS checks">TLS-Prüfungen</h3>
+            <p>
+              TLS-PRO-001 · TLS-OCS-001 · TLS-SCT-001 · TLS-ATK-001
+            </p>
+            <p
+              data-en="Includes OCSP stapling, Must-Staple and embedded SCTs. Passive sslyze data collection runs once per scan. TLS-ATK-001 is active."
+            >
+              Einschließlich OCSP-Stapling, Must-Staple und
+              eingebetteter SCT. Die passive sslyze-Erfassung
+              läuft einmal je Scan. TLS-ATK-001 ist aktiv.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="Components">Komponenten</h3>
+            <p>
+              components.lock.json · runtime-lock.json
+            </p>
+            <p
+              data-en="Mac runtime: python-build-standalone 3.12.16."
+            >Mac-Laufzeit: python-build-standalone 3.12.16.</p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="Tests and CI">Tests und CI</h3>
+            <p
+              data-en="Expected results according to the project JSON: 986 passed, 1 skipped. These are not results of a test run performed by this website."
+            >
+              Erwarteter Stand laut Projekt-JSON:
+              986 bestanden, 1 übersprungen.
+              Dies ist kein auf dieser Website ausgeführter Testlauf.
+            </p>
+            <p>
+              ci.yml · security.yml · gitleaks · bandit ·
+              pip-audit · npm audit
+            </p>
+          </article>
+        </div>
+
+        <p
+          class="callout is-spaced"
+          data-en="The security baseline implementation exists. Populating it with actual pip-audit and npm-audit results from CI is still pending."
+        >
+          Die Sicherheitsbasislinie ist implementiert.
+          Die Befüllung mit echten pip-audit- und
+          npm-audit-Ergebnissen aus CI steht noch aus.
+        </p>
+
+        <p class="totop">
+          <a href="#top" data-en="↑ Back to top">↑ Nach oben</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="grenzen" class="band alt">
+      <div class="wrap">
+        <p class="eyebrow" data-en="Transparency">Ehrlichkeit</p>
+        <h2 data-en="Honest limitations">Ehrliche Grenzen</h2>
+        <p
+          class="lead"
+          data-en="Implemented does not automatically mean tested on all platforms and live websites."
+        >
+          Implementiert bedeutet nicht automatisch auf allen
+          Plattformen und Live-Seiten getestet.
+        </p>
+
+        <details class="acc" open>
+          <summary data-en="Platforms">Plattformen</summary>
+          <ul>
+            <li
+              data-en="Mac: arm64 only, not notarized, no automatic updates, no Intel build."
+            >
+              Mac: nur arm64, nicht notarisiert,
+              kein Auto-Update, kein Intel-Build.
+            </li>
+            <li data-en="The Windows installer is unsigned.">
+              Der Windows-Installer ist nicht signiert.
+            </li>
+            <li data-en="The user Mac smoke test is pending; see Issue #11.">
+              Der Mac-Smoketest durch Nutzer steht aus; siehe Issue #11.
+            </li>
+          </ul>
+        </details>
+
+        <details class="acc">
+          <summary data-en="Checks and network">Prüfungen und Netzwerk</summary>
+          <ul>
+            <li
+              data-en="Live tests for BRW-KEY-001, TLS-OCS-001 and TLS-SCT-001, including on Windows, are still pending."
+            >
+              Live-Tests für BRW-KEY-001, TLS-OCS-001 und TLS-SCT-001,
+              auch unter Windows, stehen noch aus.
+            </li>
+            <li
+              data-en="A documented residual risk window remains for DNS rebinding."
+            >
+              Bei DNS-Rebinding bleibt ein dokumentiertes Restfenster.
+            </li>
+          </ul>
+        </details>
+
+        <h3 class="section-gap" data-en="Open work">Offene Arbeiten</h3>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col" data-en="Status">Stand</th>
+              <th scope="col" data-en="Task">Vorhaben</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-en="Open">Offen</td>
+              <td data-en="User Mac smoke test, Issue #11.">
+                Mac-Smoketest durch Nutzer, Issue #11.
+              </td>
+            </tr>
+            <tr>
+              <td data-en="Open">Offen</td>
+              <td
+                data-en="Live tests for the new keyboard, OCSP and SCT checks."
+              >Live-Tests der neuen Tastatur-, OCSP- und SCT-Prüfungen.</td>
+            </tr>
+            <tr>
+              <td data-en="Open">Offen</td>
+              <td
+                data-en="Consolidate external_hosts management in core/probe_extra.py and checks/privacy.py."
+              >
+                external_hosts in core/probe_extra.py
+                und checks/privacy.py konsolidieren.
+              </td>
+            </tr>
+            <tr>
+              <td data-en="Open">Offen</td>
+              <td data-en="Populate the security baseline with actual CI audit results.">
+                Sicherheitsbasislinie mit echten CI-Auditergebnissen befüllen.
+              </td>
+            </tr>
+            <tr>
+              <td data-en="Decision pending">Entscheidung offen</td>
+              <td data-en="Mac notarization and Intel build.">
+                Mac-Notarisierung und Intel-Build.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="totop">
+          <a href="#top" data-en="↑ Back to top">↑ Nach oben</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="dashboard" class="band">
+      <div class="wrap">
+        <p class="eyebrow">GitHub</p>
+        <h2 data-en="CLAUDIOS figures">Zahlen zu CLAUDIOS</h2>
+        <p
+          class="lead"
+          data-en="Downloads count release assets, not source-code downloads or clones. Stars are GitHub stars, not user reviews."
+        >
+          Downloads zählen Release-Dateien, keine Quelltext-Downloads
+          oder Klone. Sterne sind GitHub-Sterne, keine Nutzerbewertungen.
+        </p>
+
+        <p
+          class="callout"
+          data-en="With JavaScript enabled, your browser connects directly to the GitHub API to load these figures. The desktop application’s opt-in settings do not control this website request."
+        >
+          Mit aktiviertem JavaScript verbindet sich dein Browser
+          direkt mit der GitHub-API, um diese Zahlen zu laden.
+          Die Opt-in-Einstellungen der Desktop-App steuern diese
+          Website-Anfrage nicht.
+        </p>
+
+        <div class="stats">
+          <div class="stat is-accent">
+            <strong id="github-downloads">–</strong>
+            <span>Downloads</span>
+          </div>
+          <div class="stat">
+            <strong id="github-stars">–</strong>
+            <span data-en="Stars">Sterne</span>
+          </div>
+        </div>
+
+        <p id="github-status" class="result-info" role="status"></p>
+
+        <p class="totop">
+          <a href="#top" data-en="↑ Back to top">↑ Nach oben</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="download" class="band alt">
+      <div class="wrap">
+        <p class="eyebrow">Download</p>
+        <h2 data-en="Your first check starts here">
+          Hier beginnt deine erste Prüfung
+        </h2>
+        <p
+          class="lead"
+          data-en="Version 1.1.0 is released according to the project JSON. Release assets were updated on 30 November 2026."
+        >
+          Version 1.1.0 ist laut Projekt-JSON veröffentlicht.
+          Die Release-Dateien wurden am 30.11.2026 aktualisiert.
+        </p>
+
+        <div class="dl-box">
+          <a
+            class="btn primary big"
+            href="https://github.com/conejito-vipe/CLAUDIOS---Website-Checks-SEO-Diagnostics/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-en="Download from GitHub"
+          >Von GitHub herunterladen</a>
+
+          <a
+            class="btn"
+            href="https://github.com/conejito-vipe/CLAUDIOS---Website-Checks-SEO-Diagnostics/releases/tag/v1.1.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-en="View release v1.1.0"
+          >Release v1.1.0 ansehen</a>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="no" aria-hidden="true">01</span>
+            <h3 data-en="Download">Herunterladen</h3>
+            <p
+              data-en="Choose the Windows installer or the Mac arm64 app from the release."
+            >
+              Windows-Installer oder Mac-App für arm64
+              aus dem Release auswählen.
+            </p>
+          </li>
+          <li class="step">
+            <span class="no" aria-hidden="true">02</span>
+            <h3 data-en="Verify">Kontrollieren</h3>
+            <p
+              data-en="Check the source and filename. Compare checksums if the release provides them."
+            >
+              Herkunft und Dateiname prüfen. Falls vorhanden,
+              die Prüfsummen mit dem Release vergleichen.
+            </p>
+          </li>
+          <li class="step">
+            <span class="no" aria-hidden="true">03</span>
+            <h3 data-en="Install">Installieren</h3>
+            <p
+              data-en="Follow the release instructions. SmartScreen or macOS Gatekeeper may block the unsigned or unnotarized package."
+            >
+              Release-Hinweise beachten. SmartScreen oder macOS
+              Gatekeeper können das unsignierte beziehungsweise
+              nicht notarisierte Paket blockieren.
+            </p>
+          </li>
+          <li class="step">
+            <span class="no" aria-hidden="true">04</span>
+            <h3 data-en="Start">Starten</h3>
+            <p
+              data-en="Enter a website address. External services remain disabled until you explicitly enable them."
+            >
+              Website-Adresse eingeben. Externe Dienste bleiben
+              aus, bis du sie ausdrücklich aktivierst.
+            </p>
+          </li>
+        </ol>
+
+        <div class="grid grid--2 grid--after">
+          <article class="panel">
+            <h3 data-en="Requirements">Voraussetzungen</h3>
+            <p
+              data-en="Windows PC or Apple Silicon Mac, as supported by the release package, and an internet connection. See release notes for further requirements."
+            >
+              Windows-PC oder Apple-Silicon-Mac entsprechend dem
+              Release-Paket und eine Internetverbindung.
+              Weitere Anforderungen stehen im Release.
+            </p>
+          </article>
+
+          <article class="panel">
+            <h3 data-en="Uninstallation">Deinstallation</h3>
+            <p
+              data-en="Windows: uninstall through system settings. macOS: remove the app from Applications. Complete removal of local settings and licence data is not guaranteed."
+            >
+              Windows: über die Systemeinstellungen deinstallieren.
+              macOS: App aus dem Programme-Ordner entfernen.
+              Die vollständige Entfernung lokaler Einstellungen und
+              Lizenzdaten ist damit nicht zugesichert.
+            </p>
+          </article>
+        </div>
+
+        <p class="totop">
+          <a href="#top" data-en="↑ Back to top">↑ Nach oben</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>
+        vibecoded with Claude (Anthropic) by
+        <a
+          href="https://github.com/conejito-vipe"
+          target="_blank"
+          rel="noopener noreferrer"
+        >conejito-vipe</a>
+        with love ❤️.
+      </p>
+
+      <p class="stand">
+        CLAUDIOS 1.1.0 ·
+        <span data-en="Documentation: 30 November 2026">
+          Dokumentationsstand: 30.11.2026
+        </span>
+        ·
+        <a
+          href="https://github.com/conejito-vipe/CLAUDIOS---Website-Checks-SEO-Diagnostics"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-en="GitHub repository"
+        >GitHub-Repository</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
