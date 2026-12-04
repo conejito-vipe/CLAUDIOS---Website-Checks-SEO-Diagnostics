@@ -908,8 +908,8 @@ noscript .callout {
 
 .check-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  align-items: stretch;
   gap: 14px;
   min-width: 0;
 }
