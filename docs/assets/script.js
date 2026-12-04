@@ -457,8 +457,13 @@
 
     if (!hero || !image || !input) return;
 
+    var hint = $('.hero .hint');
+
     function visibility() {
-      image.hidden = !(image.complete && image.naturalWidth > 0);
+      var shown = image.complete && image.naturalWidth > 0;
+      image.hidden = !shown;
+      // Auswahlhinweis und Schaltfläche nur, solange kein Bild zu sehen ist
+      if (hint) hint.hidden = shown;
     }
 
     image.addEventListener('load', function () {

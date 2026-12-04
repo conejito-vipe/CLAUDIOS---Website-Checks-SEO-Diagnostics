@@ -1424,3 +1424,8 @@ noscript .callout {
   color: var(--orange-hi);
   overflow-wrap: anywhere;
 }
+
+/* Auswahlhinweis ausblenden, wenn ein Bild zu sehen ist */
+.hint[hidden] {
+  display: none;
+}
