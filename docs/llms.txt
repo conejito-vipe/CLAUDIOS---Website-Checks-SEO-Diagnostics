@@ -1,0 +1,25 @@
+# CLAUDIOS
+
+> CLAUDIOS: Desktop-App für Windows und macOS mit 118 Website-Prüfungen für SEO, Diagnose, Sicherheit und Barrierefreiheit.
+
+CLAUDIOS – Website-Checks, SEO & Diagnostics
+
+Aktuelle Version: 1.1.0
+
+## Seite
+
+- [In vier Schritten zu mehr Klarheit](https://conejito-claudios.pages.dev/#ablauf)
+- [Windows & macOS](https://conejito-claudios.pages.dev/#plattformen)
+- [Die Prüfungen im Detail](https://conejito-claudios.pages.dev/#pruefungen)
+- [Vier Dienste. Alle standardmäßig aus.](https://conejito-claudios.pages.dev/#dienste)
+- [Feste Regeln statt beliebiger Zugriffe](https://conejito-claudios.pages.dev/#sicherheit)
+- [Was im Hintergrund läuft](https://conejito-claudios.pages.dev/#technik)
+- [Ehrliche Grenzen](https://conejito-claudios.pages.dev/#grenzen)
+- [Zahlen zu CLAUDIOS](https://conejito-claudios.pages.dev/#dashboard)
+- [Hier beginnt deine erste Prüfung](https://conejito-claudios.pages.dev/#download)
+
+## Links
+
+- [Website](https://conejito-claudios.pages.dev/)
+- [Quellcode](https://github.com/conejito-vipe/CLAUDIOS---Website-Checks-SEO-Diagnostics)
+- [Neueste Version herunterladen](https://github.com/conejito-vipe/CLAUDIOS---Website-Checks-SEO-Diagnostics/releases/latest)

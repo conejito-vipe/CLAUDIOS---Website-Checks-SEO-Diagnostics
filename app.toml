@@ -16,6 +16,7 @@ teile = ["core", "hilfe", "lizenz", "ui_qt", "website", "setup", "release"]
 url = "https://conejito-claudios.pages.dev/"
 logo = "docs/assets/logo-full.png"
 projekt = "claudios"
+betriebssysteme = "Windows, macOS"
 
 [release]
 workflow = false
