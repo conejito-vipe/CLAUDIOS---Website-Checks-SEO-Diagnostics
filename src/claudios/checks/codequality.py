@@ -4,8 +4,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urljoin, urlsplit
 
-from publicsuffix2 import get_sld
-
+from ..core.probe_extra import is_foreign_host
 from ..core.redact import SECRET_PATTERNS, mask_secret
 from ..core.registry import check
 from ._util import CheckSkipped, F, S
@@ -54,7 +53,7 @@ def _css_sources(snap, data) -> list[tuple[str, str]]:
 
 def _external(snap, url: str) -> bool:
     host = (urlsplit(url).hostname or "").lower()
-    return bool(host) and host != snap.target.host and (get_sld(host) or host) != snap.target.registrable
+    return is_foreign_host(host, snap.target.host, snap.target.registrable)
 
 
 @check("JSS-PAT-001",
