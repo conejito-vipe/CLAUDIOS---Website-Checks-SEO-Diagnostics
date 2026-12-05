@@ -22,7 +22,7 @@
   "conejito_fw/website/projekte.json": "0c593a7626fd865dd026d52a7ddf44fcd24f6188af1b534cf046722ae052c63f",
   "conejito_fw_release/ABLAUF.md": "104d138930858a09977234a2957d116618d61f065b2778aea370efd183786d9b",
   "conejito_fw_release/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "conejito_fw_release/release.yml.template": "617f8b1a37100f9f9b2ef6aecde8d6e12e16b79101a61ab7cf99c5acd71a9147",
+  "conejito_fw_release/release.yml.template": "9f7dfde2d8571597506ea9f31e0e3ebe0f7fa44b70edc121a48eed0ae96ff600",
   "conejito_fw_release/release_tools.py": "4f618d0f71bcbb4b685ba6cc3f3574f939a0934b60cc6476dc150bd5c32e71e1",
   "conejito_fw_setup/gitignore.template": "c77fdc147f1ba52e0bb8690ea2f7cd5d98a757997074110efd01a5d4174d41b8",
   "conejito_fw_setup/hinweis_smartscreen.bmp": "c8b0ccaaecb82708ad7c1c225dd6a68d040eb1da7b60dbf903c731f62b9ab387",
