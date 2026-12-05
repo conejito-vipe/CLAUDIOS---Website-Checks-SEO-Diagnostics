@@ -54,8 +54,9 @@ def test_the_report_path_comes_from_the_argument_then_the_environment_then_the_l
 
 
 def test_the_home_folder_never_appears_in_the_report(monkeypatch):
-    monkeypatch.setattr(Path, "home", staticmethod(lambda: Path("/home/geheimer-name")))
-    assert "geheimer-name" not in selftest._mask("exe=/home/geheimer-name/AppData/x.exe") and "~" in selftest._mask("/home/geheimer-name/x")
+    home = Path("/home/geheimer-name")
+    monkeypatch.setattr(Path, "home", staticmethod(lambda: home))
+    assert "geheimer-name" not in selftest._mask(f"exe={home / 'AppData' / 'x.exe'}") and "~" in selftest._mask(str(home / "x"))
 
 
 def test_a_missing_resource_or_module_is_detected(monkeypatch):

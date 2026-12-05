@@ -1,0 +1,35 @@
+# Aktualisiert den Prüfkatalog der Website (docs/) bei jedem Release aus dem Quellcode.
+# Ändert sich docs/, veröffentlicht Cloudflare Pages die Seite automatisch (Git-Anbindung des Projekts).
+# Keine Zugangsdaten nötig: der Workflow committet nur das Ergebnis mit dem GITHUB_TOKEN.
+name: Docs-Website
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  katalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+      - name: Prüfkatalog aus dem Quellcode erzeugen
+        run: python3 tools/build_site.py --repo . --site docs
+      - name: Änderungen in docs/ committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "Keine Änderungen an der Website."
+          else
+            git commit -m "docs: Prüfkatalog aus Release aktualisieren"
+            git push origin HEAD:main
+          fi
