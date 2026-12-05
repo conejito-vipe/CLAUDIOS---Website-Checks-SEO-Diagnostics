@@ -24,8 +24,14 @@ def pytest_sessionfinish(session, exitstatus):
     except Exception:  # noqa: BLE001 – Aufräumen darf den Testlauf nie verändern
         pass
     gc.collect()
+    # Der harte Exit folgt erst in pytest_unconfigure, damit pytest vorher die Zusammenfassung mit den Fehlernamen ausgibt.
+    session.config._claudios_exitstatus = int(exitstatus)
+
+
+def pytest_unconfigure(config):
+    exitstatus = getattr(config, "_claudios_exitstatus", None)
     coverage_active = "coverage" in sys.modules and getattr(sys.modules["coverage"].Coverage, "current", lambda: None)() is not None
-    if os.environ.get("CI") == "true" and not coverage_active:
+    if exitstatus is not None and os.environ.get("CI") == "true" and not coverage_active:
         sys.stdout.flush()
         sys.stderr.flush()
-        os._exit(int(exitstatus))
+        os._exit(exitstatus)

@@ -177,6 +177,26 @@ def extract(archive: Path, dest: Path, strip_top: bool) -> None:
             _extract_zip(archive, dest, strip_top)
     except (FileExistsError, NotADirectoryError, IsADirectoryError, ValueError):  # widersprüchliche Einträge (Datei und Ordner gleichen Namens)
         raise ClaudiosError(E.UNSAFE_ARCHIVE, reason="conflicting entries") from None
+    except OSError as exc:  # z. B. Namen, die das Dateisystem nicht annimmt (Windows: Leerzeichen am Ende)
+        raise ClaudiosError(E.FS_ERROR, reason=type(exc).__name__) from None
+
+
+def _stays_inside_lexically(link_dir: tuple[str, ...], link: str, link_names: set[tuple[str, ...]]) -> bool:
+    """Prüft einen Symlink-Ziel-Pfad ohne Dateisystem: kein Aufstieg über den Zielordner und kein Weg über einen anderen
+    Link des Archivs. Windows löst ".." hinter einem Link anders auf als Linux; so bleibt das Ergebnis gleich."""
+    current = list(link_dir)
+    for part in link.split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not current:
+                return False
+            current.pop()
+            continue
+        current.append(part)
+        if tuple(current) in link_names:
+            return False
+    return True
 
 
 def _extract_tar(archive: Path, dest: Path, strip_top: bool) -> None:
@@ -219,9 +239,12 @@ def _extract_tar(archive: Path, dest: Path, strip_top: bool) -> None:
                                 raise ClaudiosError(E.UNSAFE_ARCHIVE, reason="archive too large")
                             out.write(chunk)
                     _set_mode(target, member.mode)
+            link_names = {tuple(t.relative_to(dest).parts) for _, t in links}
             for member, target in links:  # erst nach den Dateien: Ziel muss relativ sein und im Zielordner bleiben
                 link = member.linkname
                 if not link or "\x00" in link or link.startswith(("/", "\\")) or ":" in link.split("/")[0]:
+                    raise ClaudiosError(E.UNSAFE_ARCHIVE, reason="symlink")
+                if not _stays_inside_lexically(tuple(target.parent.relative_to(dest).parts), link, link_names):
                     raise ClaudiosError(E.UNSAFE_ARCHIVE, reason="symlink")
                 resolved = (target.parent / link).resolve()
                 if resolved != dest and dest not in resolved.parents:
