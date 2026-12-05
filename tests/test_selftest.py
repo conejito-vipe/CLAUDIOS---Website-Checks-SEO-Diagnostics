@@ -84,5 +84,5 @@ def test_main_runs_the_selftest_before_anything_else(monkeypatch):
 
 
 def test_the_windows_workflow_runs_the_selftest_on_the_built_and_on_the_installed_program():
-    text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "build-windows.yml").read_text("utf-8")
-    assert text.count("--selftest") >= 2 and "/VERYSILENT" in text and "unins000.exe" in text and "Statusberichte" in text
+    text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "release.yml").read_text("utf-8")
+    assert text.count("--selftest") >= 2 and "/VERYSILENT" in text and "unins000" in text

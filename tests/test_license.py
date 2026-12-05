@@ -35,7 +35,7 @@ def test_the_documents_point_to_the_licence_and_the_installer_shows_it_per_langu
     iss = read("installer/app.iss") + read("conejito_fw_setup/template.iss")
     assert '#define LicenseDe "..\\LICENSE.de.txt"' in iss and 'LicenseFile: "..\\LICENSE"' in iss
     assert 'LicenseFile: "{#LicenseDe}"' in iss
-    assert "Copy-Item LICENSE, LICENSE.de.txt" in read(".github/workflows/build-windows.yml")  # Lizenz kommt in den Programmordner
+    assert "LICENSE_FILES" in read("tools/ci.py") and "LICENSE.de.txt" in read("tools/ci.py")  # Lizenz kommt in den Programmordner
 
 
 def test_code_contributions_are_declined():

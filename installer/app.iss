@@ -4,7 +4,7 @@
 ; Einstellungen, Verlauf und Verbindungen in %LOCALAPPDATA%\CLAUDIOS\config nur nach Rückfrage; das Scan-Protokoll
 ; logs\audit.jsonl bleibt immer, damit die Tageslimits gelten; Berichte in Dokumente nie).
 ; Die Version kommt vom Build (/DAppVersion=...). Die AppId bleibt gleich, damit bestehende Installationen aktualisiert werden.
-; Lizenz und Hinweise liegen im Programmordner (der Build kopiert sie neben die Programmdatei, siehe build-windows.yml).
+; Lizenz und Hinweise liegen im Programmordner (der Build kopiert sie neben die Programmdatei, siehe tools/ci.py).
 
 #define AppShortName "CLAUDIOS"
 #define AppFullName "CLAUDIOS - Website-Checks-SEO-Diagnostics"

@@ -29,7 +29,7 @@ REQUIRED: list[tuple[str, list[str]]] = [
     ("GitHub", [".github/dependabot.yml", ".github/pull_request_template.md",
                 ".github/ISSUE_TEMPLATE/bug_report.yml"]
      + files(".github/workflows/", ".yml",
-             "ci autofix update-lock npm-lock pip-lock pw-lock zap-try build-windows security")),
+             "ci autofix update-lock npm-lock pip-lock pw-lock zap-try release security")),
     ("Programm", files(SRC, ".py", "__init__ __main__ app buildinfo docs paths settings")),
     ("core", files(SRC + "core/", ".py",
                    "__init__ adsprobe assetprobe audit_log crawler dnsprobe engine errors findings guard limits "
