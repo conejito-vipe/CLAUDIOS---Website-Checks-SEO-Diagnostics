@@ -1,11 +1,8 @@
 """Eigenschafts- und Stresstests (lokal, mit Grenzen): Prüffunktionen werfen nie unerwartet und lassen nichts Gefährliches durch."""
 from __future__ import annotations
 
-import time
-
 from hypothesis import HealthCheck, given, settings, strategies as st
 
-from claudios.core import lizenz, schalt, verwaltung
 from claudios.core.errors import ClaudiosError
 from claudios.core.guard import normalize_input
 from claudios.core.redact import find_leaks, redact_text, redact_url
@@ -53,37 +50,10 @@ def test_secret_values_in_urls_never_survive(secret, name):
     assert secret not in out and "user" not in out
 
 
-@FAST
-@given(st.one_of(TEXT, st.binary(max_size=200), st.integers(), st.none(), st.lists(TEXT, max_size=3)))
-def test_licence_and_switch_file_parsers_never_raise_and_never_accept_garbage(value):
-    assert lizenz.parse(value)["valid"] is False
-    assert schalt.parse(value) is None
 
 
-def test_hostile_sizes_are_rejected_fast(tmp_path):
-    started = time.monotonic()
-    for size in (10_000, 1_000_000, 5_000_000):
-        assert lizenz.parse("CL1." + "A" * size + ".AAAA")["valid"] is False
-        assert schalt.parse("SW1." + "A" * size + ".AAAA") is None
-        assert redact_text("eyJ" + "a" * size) is not None
-        assert len(redact_url("https://example.com/?" + "k=v&" * (size // 8))) > 0
-    (tmp_path / verwaltung.FILE).write_text('{"keys": ' + "[" * 100_000)  # tief verschachtelt und abgeschnitten
-    assert verwaltung.load(tmp_path)["pro"] is False
-    assert time.monotonic() - started < 15
 
 
-def test_null_bytes_control_characters_and_invalid_utf8_are_harmless(tmp_path):
-    for raw in ("exa\x00mple.com", "example.com\n", "ex‮ample.com", "\ud800", "𝕖𝕩𝕒𝕞𝕡𝕝𝕖.com", "xn--" + "a" * 70 + ".com"):
-        try:
-            normalize_input(raw)
-        except ClaudiosError:
-            pass
-    (tmp_path / verwaltung.FILE).write_bytes(b"\xff\xfe\x00{")
-    assert verwaltung.load(tmp_path) == {"keys": {}, "schalt_url": "", "pro": False}
-    (tmp_path / lizenz.FILE).write_bytes(b"\xff\xfe\x00CL1")
-    assert lizenz.state(tmp_path)["has_key"] is False and lizenz.load(tmp_path) == ""  # unlesbar = kein Schlüssel
-    (tmp_path / schalt.FILE).write_bytes(b"\xff\xfe\x00SW1")
-    assert schalt.load(tmp_path) is None and schalt.apply(tmp_path) is None and not lizenz.SCHALT_AKTIV
 
 
 def test_an_at_sign_in_the_address_is_refused_even_without_a_user_name():

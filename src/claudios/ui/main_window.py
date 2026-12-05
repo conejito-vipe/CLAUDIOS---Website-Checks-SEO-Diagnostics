@@ -23,7 +23,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..core import angebot
 from ..i18n.strings import get_lang, set_lang, t
 from ..settings import save as save_settings
 from .activity import short_activity
@@ -117,8 +116,6 @@ class MainWindow(CardWindow):
             _item = QListWidgetItem("")
             _item.setIcon(nav_icon(_key))
             self.nav.addItem(_item)
-        if "nav.pro" in self.nav_keys:  # ausgeliefert inaktiv: erst die Verwaltung schaltet die Seite frei
-            self.nav.item(self.nav_keys.index("nav.pro")).setHidden(not angebot.AKTIV)
         self.nav.item(self.nav_keys.index("nav.help")).setHidden(True)  # „Hilfe“ öffnet der Knopf in der Titelleiste
         self.uninstall_btn = QPushButton()
         self.uninstall_btn.setObjectName("railbtn")
