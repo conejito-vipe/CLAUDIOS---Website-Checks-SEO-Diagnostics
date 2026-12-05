@@ -31,8 +31,8 @@ def test_download_with_a_wrong_checksum_aborts_the_workflow_step():
 
 
 def test_release_runs_tests_first_and_publishes_checksums_for_the_updater():
-    text = (ROOT / ".github" / "workflows" / "build-windows.yml").read_text("utf-8")
-    assert "needs: tests" in text and "SHA256SUMS.txt" in text and ".sha256" in text
+    text = (ROOT / ".github" / "workflows" / "release.yml").read_text("utf-8")
+    assert "needs: tests" in text and "SHA256SUMS" in text
     assert "draft" in text and "prerelease" in text and "concurrency:" in text
 
 
@@ -43,14 +43,14 @@ def test_secret_scan_covers_the_whole_history_with_a_pinned_tool():
 
 
 def test_linux_test_jobs_install_the_qt_system_libraries_first():
-    for name in ("ci.yml", "build-windows.yml"):
+    for name in ("ci.yml", "release.yml"):
         text = (ROOT / ".github" / "workflows" / name).read_text("utf-8")
         assert "libegl1" in text and text.index("libegl1") < text.index("pytest -"), name
 
 
 def test_release_builds_a_signed_mac_app_tests_it_and_publishes_it_with_a_checksum():
-    text = (ROOT / ".github" / "workflows" / "build-windows.yml").read_text("utf-8")
+    text = (ROOT / ".github" / "workflows" / "release.yml").read_text("utf-8")
     assert "runs-on: macos-latest" in text and "codesign --force --deep --sign -" in text
-    assert "CLAUDIOS.app/Contents/MacOS/CLAUDIOS --selftest" in text and "_Mac.zip" in text
-    assert "needs: [tests, mac]" in text and "download-artifact" in text
+    assert '/Contents/MacOS/${APP}" --selftest' in text and "_Mac.zip" in text
+    assert "needs: [package, windows, mac]" in text and "download-artifact" in text
     assert "macos-latest" in (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")

@@ -93,11 +93,11 @@ for wf in lock-pruefung security autofix; do
   [ -n "${ID[$wf]}" ] && { wait_run "${ID[$wf]}"; report "${ID[$wf]}" "$wf"; }
 done
 git pull --rebase 2>&1 | tail -n 1
-for wf in ci build-windows; do
+for wf in ci; do
   ID[$wf]=$(run_wf "$wf.yml")
   [ -z "${ID[$wf]}" ] && echo "FEHLER: $wf konnte nicht gestartet werden"
 done
-for wf in ci build-windows; do
+for wf in ci; do
   [ -n "${ID[$wf]}" ] && { wait_run "${ID[$wf]}"; report "${ID[$wf]}" "$wf"; }
 done
 
