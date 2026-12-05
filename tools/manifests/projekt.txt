@@ -1,0 +1,224 @@
+# Pflichtdateien des ganzen Projekts, Stand nach Paket 7 (check_files.py liest alle Dateien in diesem Ordner).
+# Neue Pakete ersetzen diese Datei komplett. Alte Einzel-Manifeste dürfen stehen bleiben oder gelöscht werden.
+# Abwehr gegen Missbrauch (6f)
+src/claudios/core/proof.py
+src/claudios/core/audit_anchor.py
+src/claudios/core/rebind.py
+src/claudios/core/foreign.py
+src/claudios/core/toolbudget.py
+src/claudios/i18n/errors_abuse.json
+src/claudios/i18n/errors_audit.json
+src/claudios/checks/foreignhosts.py
+tests/test_abuse_protection.py
+tests/test_audit_anchor.py
+tests/test_audit_default.py
+tests/test_rebinding.py
+tests/test_foreign_hosts.py
+tests/test_tool_budget.py
+# Passive Prüfungen (6a)
+src/claudios/core/probe_passive.py
+src/claudios/checks/headers_more.py
+src/claudios/checks/html_more.py
+src/claudios/checks/seo_extra.py
+src/claudios/checks/infra_more.py
+src/claudios/i18n/strings_passive.py
+tests/test_passive_checks.py
+# Oberfläche (6b)
+src/claudios/ui/page_findings.py
+src/claudios/ui/levelinfo.py
+src/claudios/i18n/strings_findings.py
+src/claudios/i18n/strings_scan.py
+tests/test_findings_page.py
+tests/test_scan_level.py
+# Exporte und Verlauf (6c)
+src/claudios/report/export_common.py
+src/claudios/report/export_csv.py
+src/claudios/report/export_xlsx.py
+src/claudios/report/export_pdf.py
+src/claudios/report/prompts.py
+src/claudios/report/focus_zip.py
+src/claudios/report/history.py
+src/claudios/ui/page_export.py
+src/claudios/i18n/strings_export.py
+tests/test_exports.py
+# Externe Dienste, KI-Sichtbarkeit (6g bis 6n)
+src/claudios/core/services.py
+src/claudios/core/options.py
+src/claudios/core/apikeys.py
+src/claudios/core/thirdparty.py
+src/claudios/core/probe_ai.py
+src/claudios/core/probe_rdap.py
+src/claudios/core/probe_safebrowsing.py
+src/claudios/core/probe_psi.py
+src/claudios/core/probe_shots.py
+src/claudios/components/npm/shot_probe.js
+src/claudios/report/shots.py
+src/claudios/checks/ai_visibility.py
+src/claudios/checks/domain_expiry.py
+src/claudios/checks/web_services.py
+src/claudios/checks/consent_quality.py
+src/claudios/checks/_schema.py
+src/claudios/checks/schema_more.py
+src/claudios/checks/intl_seo.py
+src/claudios/ui/page_services.py
+src/claudios/i18n/strings_services.py
+tests/test_ai_services.py
+tests/test_extras_6h.py
+tests/test_psi_key.py
+tests/test_bots.py
+# Python-Laufzeit, Firefox und WebKit (6i, 6k)
+.github/workflows/runtime-lock.yml
+tools/make_runtime_lock.py
+src/claudios/components/_runtimelock.py
+src/claudios/components/extra_pipwheel.py
+src/claudios/components/extra_pythonruntime.py
+src/claudios/components/pipembedtools.py
+src/claudios/components/pwbrowserstools.py
+src/claudios/components/extra_pwbrowsers.py
+src/claudios/components/npm/engine_probe.js
+src/claudios/core/probe_engines.py
+src/claudios/checks/enginechecks.py
+src/claudios/i18n/strings_engines.py
+tests/test_engines.py
+tests/test_runtime_embedded.py
+# Windows-Test (6p)
+src/claudios/core/_frozen_imports.py
+src/claudios/ui/urlinput.py
+src/claudios/ui/cooldown.py
+src/claudios/ui/expert_box.py
+src/claudios/ui/theme_extra.py
+src/claudios/ui/boot_install.py
+src/claudios/ui/uninstall.py
+src/claudios/ui/results_page.py
+src/claudios/i18n/brand.py
+src/claudios/i18n/strings_ui2.py
+src/claudios/i18n/strings_author.py
+tools/make_icon.py
+tools/verify_lock.py
+.github/workflows/icon-erzeugen.yml
+.github/workflows/lock-pruefung.yml
+tests/test_scan_ux.py
+tests/test_boot_ui.py
+tests/test_make_icon.py
+tests/test_author.py
+tests/test_spelling.py
+# Paket 7: Karten-Dialoge, Download-Fortschritt, Schreibweise
+src/claudios/ui/cardbox.py
+src/claudios/i18n/strings_card.py
+src/claudios/components/dlwatch.py
+tests/test_cardbox.py
+tests/test_dlwatch.py
+tests/test_brand_export.py
+# Lizenz, Adresse und Dokumente
+LICENSE
+LICENSE.de.txt
+tests/test_license.py
+tests/test_repo_url.py
+README.md
+README.de.md
+SECURITY.de.md
+CONTRIBUTING.de.md
+FAQ.de.md
+THREAT_MODEL.de.md
+CHANGELOG.de.md
+CODE_OF_CONDUCT.de.md
+THIRD_PARTY_NOTICES.de.md
+assets/ASSETS.de.md
+docs/GOOGLE_SETUP.de.md
+docs/ABUSE_PROTECTION.md
+docs/ABUSE_PROTECTION.de.md
+docs/EXTERNAL_SERVICES.md
+docs/EXTERNAL_SERVICES.de.md
+docs/ENGINES_AND_RUNTIME.md
+docs/ENGINES_AND_RUNTIME.de.md
+.github/ISSUE_TEMPLATE/bug_report_de.yml
+# Paket 8: Namen, Installer-Bilder, Protokoll, sslyze-Wheel
+tools/make_installer_art.py
+tools/build_sslyze_wheel.py
+.github/workflows/sslyze-wheel.yml
+src/claudios/components/sslyzewheel.py
+src/claudios/core/errorlog.py
+src/claudios/ui/logfolder.py
+tests/test_installer_art.py
+tests/test_sslyze_wheel.py
+tests/test_errorlog.py
+# Paket 9: DoH-Ersatz, Dateisperren, Doppelstart, Komponenten-Anzeige
+src/claudios/core/fsutil.py
+src/claudios/core/dohfallback.py
+src/claudios/ui/instance.py
+src/claudios/components/info.py
+src/claudios/i18n/strings_z_pack9.py
+tests/test_fsutil.py
+tests/test_dohfallback.py
+tests/test_instance.py
+tests/test_comp_info.py
+# Paket 10: Hinweis zum Scan-Protokoll im Export-Dialog
+src/claudios/i18n/strings_zz_notes.py
+tests/test_audit_note.py
+# Paket 11: Befund-Erklärung, Splash-Abstand, 250 Seiten
+src/claudios/ui/finding_detail.py
+src/claudios/i18n/strings_detail.py
+tests/test_finding_detail.py
+tests/test_chip_splash_startup.py
+# Paket 12: Splash, Fensterknöpfe, Fußzeile, Update-Funktion
+src/claudios/core/updater.py
+src/claudios/ui/update_check.py
+src/claudios/ui/footer_link.py
+src/claudios/i18n/strings_update.py
+tests/test_window_buttons_splash_footer.py
+tests/test_updater.py
+# Paket 13a: Scan-Anzeige, externe Links, Abbruch
+src/claudios/i18n/strings_scanprog.py
+tests/test_external_links_cancel.py
+# Paket 13: Scan-Anzeige, Links, Abbruch, Navigationsbalken, Verlauf, Codefenster
+src/claudios/ui/scanprogress.py
+src/claudios/report/history_latest.py
+tests/test_live_area_navigation_history.py
+tests/test_scanprogress.py
+tests/test_code_excerpt.py
+# Paket 14: Codefenster CSS/JS, Link-Hinweis, Update-Schalter, Karten-Dialog
+src/claudios/ui/code_source.py
+tests/test_code_source.py
+tests/test_links_redirect.py
+tests/test_ui_paket14.py
+# Paket 15: Verbesserungsvorschlaege willkommen (Lizenz 3b)
+tests/test_contributing.py
+# Paket 16: Sitemap mit CDATA lesen
+tests/test_sitemap_cdata.py
+# Paket 17: Crawler zaehlt Weiterleitungs-Duplikate nicht doppelt
+tests/test_crawler_dedupe.py
+# Paket 18: Sitemap-CDATA mit &amp; und Abmelde-Adressen im Crawler
+tests/test_crawler_logout.py
+# Paket 19: Query-Varianten nur bei unbekanntem Pfad (Variante A)
+tests/test_crawler_query.py
+# Paket 20: Adress-Kodierung vereinheitlichen, Protokoll uebersteht Abbruch
+tests/test_norm_encoding.py
+tests/test_audit_crash.py
+# Paket 21: Absturz-Spur und Waechter gegen Einfrieren
+src/claudios/core/crashlog.py
+src/claudios/ui/heartbeat.py
+tests/test_crashlog.py
+# Paket 22: Status mit Einschraenkungen nur bei echten Problemen
+src/claudios/core/runstatus.py
+tests/test_runstatus.py
+# Paket 23: Oberflaeche, Hilfe, Flaggen, Befund-Links
+src/claudios/ui/activity.py
+src/claudios/ui/linktext.py
+src/claudios/ui/helppage.py
+tests/test_sidebar_help_flags_links.py
+# Paket 24: HTML-Validierung in Gruppen, Ausgabe-Diagnose
+tests/test_vnu_batches.py
+# Paket 25: Hover und Sprachsperre, Verlauf je Domain und Tag, Zahlen mit Trenner
+src/claudios/core/numtext.py
+src/claudios/report/history_tree.py
+src/claudios/ui/history_view.py
+tests/test_thousands_history_language_lock.py
+# Paket 26: HTML-Validierung zusammenfassen
+tests/test_html_validation_grouping.py
+# Paket 27: Befund-Dialog nennt den Grund mit technischen Angaben
+src/claudios/i18n/strings_detail2.py
+tests/test_detail_dialog_facts.py
+tests/test_tls_stapling.py
+tests/test_baseline_tool.py
+tools/baseline.py
+tools/security-baseline.json

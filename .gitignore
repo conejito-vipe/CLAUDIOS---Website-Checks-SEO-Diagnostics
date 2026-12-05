@@ -1,0 +1,35 @@
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+reports/
+*.log
+*.zip
+client_secret*.json
+token*.json
+tools_cache/
+src/claudios/build_info.json
+
+# lokale Bildschirmfotos der Oberflächenprüfung
+scan-*.png
+
+# Lizenz- und Verwaltungsdaten gehören nie ins Repository
+lizenz.txt
+schaltdatei.txt
+verwaltung.json
+*.lizenz
+
+# CONEJITO Framework: Pflichtzeilen
+projekt.json
+*.privat.pem
+*_privat*.pem
+private*.pem
+*.key
+uebergabe/
+handover/
+dist-exe/
+installer/Output/
