@@ -17,10 +17,6 @@
   "conejito_fw/hilfe/__init__.py": "061754b7286ee1bc3b805eb12848f0f9954a0ea9776117aca69ce2840027bf3c",
   "conejito_fw/lang/de.json": "ffb78cd46dab1803af3b068d99fa6c1240e6d62a0db7359e54fdea0a0ab618b1",
   "conejito_fw/lang/en.json": "52512dea821544444ade0780a7a9ab5788252339b6cfeb4ebe3d26a81ae8347b",
-  "conejito_fw/lizenz/__init__.py": "8a2853f20fd029bc043fbf4c54d3699f4a34f4d5a3aabbb0e0042f2bac0d347b",
-  "conejito_fw/lizenz/kauf.py": "9c428ee1f85cecbd037d0212fa8e389c4f73f62b0ff70dccb4ac6cc2c2efbe16",
-  "conejito_fw/lizenz/schluessel.py": "6c1f3497ac012327827f8dda1b5e5b1aefc52a691af934b8d27fa1112a6d91bf",
-  "conejito_fw/lizenz/signatur.py": "908063935c676659bd1cdf53ba0756d3698a5089c6bc7db7bcb286cdf07be4de",
   "conejito_fw/ui_qt/splash.py": "42095f7d2aaa1f8e34e869a1cdc12c1e646e15f6e5c50fdd9c98acc4a22238ae",
   "conejito_fw/website/__init__.py": "9579478a726ef0a6709862a667159d2d5f9cf3ac73cd780077347d444eecaf6f",
   "conejito_fw/website/projekte.json": "0c593a7626fd865dd026d52a7ddf44fcd24f6188af1b534cf046722ae052c63f",
@@ -39,7 +35,6 @@
  "teile": [
   "core",
   "hilfe",
-  "lizenz",
   "ui_qt",
   "website",
   "setup",
