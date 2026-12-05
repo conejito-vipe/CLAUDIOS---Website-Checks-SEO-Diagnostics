@@ -135,7 +135,6 @@ docs/ENGINES_AND_RUNTIME.de.md
 # Paket 8: Namen, Installer-Bilder, Protokoll, sslyze-Wheel
 tools/make_installer_art.py
 tools/build_sslyze_wheel.py
-.github/workflows/sslyze-wheel.yml
 src/claudios/components/sslyzewheel.py
 src/claudios/core/errorlog.py
 src/claudios/ui/logfolder.py
