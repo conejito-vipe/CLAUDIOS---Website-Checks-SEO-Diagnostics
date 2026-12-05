@@ -1,7 +1,8 @@
 ; CLAUDIOS-Installer: die gemeinsame Vorlage des CONEJITO Frameworks (conejito_fw_setup\template.iss) mit den Angaben von CLAUDIOS.
 ; Die Vorlage regelt Installation nur für den aktuellen Benutzer, SmartScreen-Hinweis, Update-, Reparatur- und Downgrade-Abfrage,
-; das stille Update im Programm, das Entfernen alter Programmdateien und die Deinstallation (lokale Daten und Ordner
-; %LOCALAPPDATA%\CLAUDIOS immer; Einstellungen in %APPDATA%\CLAUDIOS nur nach Rückfrage; Berichte in Dokumente nie).
+; das stille Update im Programm, das Entfernen alter Programmdateien und die Deinstallation (Werkzeuge und Cache immer;
+; Einstellungen, Verlauf und Verbindungen in %LOCALAPPDATA%\CLAUDIOS\config nur nach Rückfrage; das Scan-Protokoll
+; logs\audit.jsonl bleibt immer, damit die Tageslimits gelten; Berichte in Dokumente nie).
 ; Die Version kommt vom Build (/DAppVersion=...). Die AppId bleibt gleich, damit bestehende Installationen aktualisiert werden.
 ; Lizenz und Hinweise liegen im Programmordner (der Build kopiert sie neben die Programmdatei, siehe build-windows.yml).
 
@@ -15,5 +16,7 @@
 #define AppSrcDir "..\dist\CLAUDIOS"
 #define AppArtDir "art"
 #define WizardSmallFile "wizard-small.bmp"
+#define PersonalDir "{localappdata}\CLAUDIOS\config"
+#define KeepAuditLog 1
 
 #include "..\conejito_fw_setup\template.iss"

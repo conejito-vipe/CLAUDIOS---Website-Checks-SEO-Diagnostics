@@ -122,7 +122,7 @@ def test_without_an_uninstaller_the_user_is_told_to_finish_by_hand(flow):
 def test_the_uninstaller_starts_detached_and_the_program_quits(flow, tmp_path):
     flow["installer"] = tmp_path / "unins000.exe"
     uninstall.run_uninstall(_window(flow))
-    assert flow["started"] == [(str(tmp_path / "unins000.exe"), [])] and flow["quit"] == 1 and flow["infos"] == []
+    assert flow["started"] == [(str(tmp_path / "unins000.exe"), ["/SILENT"])] and flow["quit"] == 1 and flow["infos"] == []
 
 
 def test_parts_that_failed_are_listed_before_the_uninstaller_starts(flow, tmp_path):

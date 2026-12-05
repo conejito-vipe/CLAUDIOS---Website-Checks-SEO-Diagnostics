@@ -41,7 +41,7 @@ def test_mac_keep_leaves_only_the_config_folder(tmp_path):
     (keep / "history.json").write_text("{}", "utf-8")
     (folder / "tools").mkdir()
     (folder / "tools" / "datei").write_text("x", "utf-8")
-    assert uninstall.remove_app_data(folder, "darwin", keep) is True
+    assert uninstall.remove_app_data(folder, "darwin", frozenset({keep})) is True
     assert not (folder / "tools").exists()
     assert (keep / "history.json").exists()
 
@@ -67,4 +67,17 @@ def test_perform_removal_keep_data_skips_settings(monkeypatch):
     assert uninstall.perform_removal(keep_data=True) == []
     assert calls["keys"] == ["tools", "cache"]
     assert "history" not in calls and "apikey" not in calls
-    assert calls["keep"] == paths.config_dir()
+    assert paths.config_dir() in calls["keep"]
+    assert uninstall.audit_log_path() in calls["keep"]
+
+
+def test_audit_log_survives_every_mac_uninstall(tmp_path):
+    folder = tmp_path / "CLAUDIOS"
+    logs = folder / "logs"
+    logs.mkdir(parents=True)
+    (logs / "audit.jsonl").write_text("{}", "utf-8")
+    (logs / "claudios.log").write_text("x", "utf-8")
+    keep = frozenset({logs / "audit.jsonl"})
+    assert uninstall.remove_app_data(folder, "darwin", keep) is True
+    assert (logs / "audit.jsonl").read_text("utf-8") == "{}"
+    assert not (logs / "claudios.log").exists()

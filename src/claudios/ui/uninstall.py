@@ -32,50 +32,52 @@ def uninstaller_path(exe: Path | None = None, frozen: bool | None = None) -> Pat
     return path if path.is_file() else None
 
 
-# Einstellungen und Berichte: werden nur entfernt, wenn der Nutzer das bei der Rückfrage bestätigt (Mac).
+# Einstellungen und Berichte: werden nur entfernt, wenn der Nutzer das bei der Rückfrage bestätigt.
 KEEPABLE_KEYS = ("config", "reports")
 
 
-def remove_app_data(folder: Path, platform: str, keep: Path | None = None) -> bool:
-    """macOS hat keinen Deinstaller: der ganze Ordner ~/Library/Application Support/CLAUDIOS wird hier entfernt,
-    außer dem Ordner keep (Einstellungen), den der Nutzer behalten hat.
-    Unter Windows erledigt das der Deinstaller (Inno, UninstallDelete), dort bleibt der Ordner unangetastet.
+def audit_log_path() -> Path:
+    """Das Scan-Protokoll (Tageslimits). Es bleibt bei jeder Deinstallation erhalten, sonst würde eine Neuinstallation
+    die Limits zurücksetzen oder die 3-Stunden-Sperre auslösen."""
+    return paths.logs_dir() / "audit.jsonl"
+
+
+def _clear(path: Path, keep: frozenset[Path]) -> bool:
+    """Entfernt path, außer den Pfaden in keep und ihren Ordnern. Ordner mit geschützten Dateien bleiben stehen."""
+    if path in keep:
+        return True
+    if path.is_dir() and not path.is_symlink():
+        if any(k == path or path in k.parents for k in keep):
+            complete = True
+            for child in list(path.iterdir()):
+                complete = _clear(child, keep) and complete
+            return complete
+        shutil.rmtree(path)
+        return True
+    path.unlink()
+    return True
+
+
+def remove_app_data(folder: Path, platform: str, keep: frozenset[Path] = frozenset()) -> bool:
+    """macOS hat keinen Deinstaller: der Ordner ~/Library/Application Support/CLAUDIOS wird hier entfernt, außer den
+    Pfaden in keep (Scan-Protokoll, Einstellungen bei Nein). Unter Windows erledigt das der Deinstaller (Inno, Vorlage
+    mit KeepAuditLog und PersonalDir); dort bleibt der Ordner unangetastet.
     Gibt False zurück, wenn etwas nicht entfernt werden konnte."""
     if platform != "darwin":
         return True
-    if keep is None:
-        try:
-            shutil.rmtree(folder)
-        except FileNotFoundError:
-            pass
-        except OSError:
-            return False
-        return not folder.exists()
     try:
-        children = list(folder.iterdir())
+        if not folder.exists():
+            return True
+        return _clear(folder, frozenset(keep))
     except FileNotFoundError:
         return True
     except OSError:
         return False
-    complete = True
-    for child in children:
-        if child == keep:
-            continue
-        try:
-            if child.is_dir() and not child.is_symlink():
-                shutil.rmtree(child)
-            else:
-                child.unlink()
-        except FileNotFoundError:
-            pass
-        except OSError:
-            complete = False
-    return complete
 
 
 def perform_removal(keep_data: bool = False) -> list[str]:
     """Entfernt die Werkzeuge, den Cache und die Protokolle. Ohne keep_data auch Einstellungen, Berichte, Verlauf und
-    API-Schlüssel. Gibt die Namen der Teile zurück, die nicht entfernt werden konnten."""
+    API-Schlüssel. Das Scan-Protokoll bleibt immer. Gibt die Namen der Teile zurück, die nicht entfernt werden konnten."""
     failed: list[str] = []
     try:
         keys = [item.key for item in manager.uninstall_items()
@@ -94,8 +96,8 @@ def perform_removal(keep_data: bool = False) -> list[str]:
                 apikeys.delete(service)
             except Exception:  # noqa: BLE001
                 failed.append(f"apikey:{service}")
-    keep = paths.config_dir() if keep_data else None
-    if not remove_app_data(paths.data_dir(), sys.platform, keep):
+    keep = {audit_log_path()} | ({paths.config_dir()} if keep_data else set())
+    if not remove_app_data(paths.data_dir(), sys.platform, frozenset(keep)):
         failed.append("daten")
     return failed
 
@@ -109,19 +111,16 @@ def _close_logging() -> None:
 
 
 def run_uninstall(window) -> None:
-    mac = sys.platform == "darwin"
-    answer = QMessageBox.warning(window, t("app.uninstall"), t("app.uninstall.confirm.mac" if mac else "app.uninstall.confirm"),
+    answer = QMessageBox.warning(window, t("app.uninstall"), t("app.uninstall.confirm"),
                                  QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                                  QMessageBox.StandardButton.No)
     if answer != QMessageBox.StandardButton.Yes:
         return
-    keep_data = False
-    if mac:
-        # Rückfrage: Standard ist Nein, also bleiben Einstellungen und Verlauf erhalten, wenn der Nutzer nur bestätigt.
-        choice = QMessageBox.question(window, t("app.uninstall"), t("app.uninstall.keep.question"),
-                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                      QMessageBox.StandardButton.No)
-        keep_data = choice != QMessageBox.StandardButton.Yes
+    # Rückfrage: Standard ist Nein, also bleiben Einstellungen und Verlauf erhalten, wenn der Nutzer nur bestätigt.
+    choice = QMessageBox.question(window, t("app.uninstall"), t("app.uninstall.keep.question"),
+                                  QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                  QMessageBox.StandardButton.No)
+    keep_data = choice != QMessageBox.StandardButton.Yes
     for page in getattr(window, "pages", []):
         stop = getattr(page, "shutdown", None)
         if callable(stop):
@@ -134,5 +133,6 @@ def run_uninstall(window) -> None:
     if uninstaller is None:
         QMessageBox.information(window, t("app.uninstall"), t("app.uninstall.manual.mac" if sys.platform == "darwin" else "app.uninstall.manual"))
         return
-    QProcess.startDetached(str(uninstaller), [])
+    # /SILENT: der Deinstaller fragt nicht noch einmal, die Entscheidung oben gilt (Vorlage: UninstallSilent)
+    QProcess.startDetached(str(uninstaller), ["/SILENT"])
     QApplication.quit()
