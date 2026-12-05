@@ -79,9 +79,10 @@ def pyinstaller(name: str, extra: list[str], out: str) -> None:
         opts += ["--collect-submodules", pkg]
     for pkg in COPY_METADATA:
         opts += ["--copy-metadata", pkg]
+    # PyInstaller löst relative Pfade am Spec-Ordner auf: deshalb absolute Pfade.
     opts += ["--collect-data", "certifi", "--hidden-import", "dns.query",
-             "--add-data", "assets%sclaudios/assets" % os.pathsep]
-    opts += extra + [os.path.join("installer", "launcher.py")]
+             "--add-data", "%s%sclaudios/assets" % (os.path.join(ROOT, "assets"), os.pathsep)]
+    opts += extra + [os.path.join(ROOT, "installer", "launcher.py")]
     subprocess.run([PY, "-m", "PyInstaller", *opts], cwd=ROOT, check=True)
 
 
