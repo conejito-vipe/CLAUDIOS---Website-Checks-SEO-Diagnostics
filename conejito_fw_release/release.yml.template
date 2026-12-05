@@ -9,6 +9,7 @@ name: Release
 #   mac_steps = ["<befehl>", ...]   ersetzt den Mac-Bau-Schritt (danach muss dist-exe/_work/dist/<APP>.app existieren)
 #   pre_build = ["<befehl>", ...]   Vorbereitung vor dem Bau (Windows und Mac), z. B. Symbole erzeugen
 #   windows_checks / mac_checks = ["<befehl>", ...]   weitere Prüfungen nach dem Selbsttest (z. B. Werkzeuge einrichten)
+#   pre_tests = ["<befehl>", ...]   Vorbereitung der Tests (z. B. Systembibliotheken, pip install -e), test_cmd = "<befehl>"   eigener Testbefehl
 # Das Mac-ZIP legt die Vorlage selbst an (dist-exe/<APP>_v<Version>_Mac.zip); der Bau-Befehl braucht nur die .app zu bauen.
 on:
   workflow_dispatch:
@@ -40,10 +41,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip pillow hypothesis ${{ env.DEPS }}
+      __PRE_TESTS__
       - name: Tests (Linux, alle)
         working-directory: tests
         env: { PYTHONPATH: "__TESTPATH__", PYTHONDONTWRITEBYTECODE: "1" }
-        run: __TESTRUN__
+        run: |
+          __TESTRUN__
 
   package:
     needs: tests
