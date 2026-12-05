@@ -156,10 +156,13 @@ jobs:
           $p = Start-Process -FilePath "dist\CLAUDIOS\CLAUDIOS.exe" -ArgumentList "--selftest" -Wait -PassThru
           if (Test-Path selftest-exe.json) { Get-Content selftest-exe.json } else { Write-Host "::error::Kein Statusbericht erzeugt" }
           if ($p.ExitCode -ne 0) { throw "Selbsttest der Programmdatei fehlgeschlagen (Code $($p.ExitCode))" }
-      - name: Installer bauen (Inno Setup)
+      - name: Lizenz und Hinweise in den Programmordner legen
+        run: |
+          Copy-Item LICENSE, LICENSE.de.txt, THIRD_PARTY_NOTICES.md, THIRD_PARTY_NOTICES.de.md dist\CLAUDIOS\
+      - name: Installer bauen (Inno Setup, gemeinsame Vorlage)
         run: |
           choco install innosetup -y --no-progress
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ steps.ver.outputs.version }}" installer\claudios.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=${{ steps.ver.outputs.version }}" installer\app.iss
       - name: Installer ausprobieren (still installieren, Selbsttest, deinstallieren)
         run: |
           $exe = Get-ChildItem installer\Output\CLAUDIOS-Setup-*.exe | Select-Object -First 1

@@ -7,7 +7,7 @@ from claudios.report.report import PROMPT, render_html, render_summary
 ROOT = Path(__file__).resolve().parent.parent
 OLD = "fuh" + "fux"  # der frühere Autorenname, hier absichtlich zerlegt
 FILES = ["README.md", "README.de.md", "assets/ASSETS.md", "assets/ASSETS.de.md", "THIRD_PARTY_NOTICES.md",
-         "THIRD_PARTY_NOTICES.de.md", "installer/claudios.iss", "src/claudios/i18n/strings_author.py"]
+         "THIRD_PARTY_NOTICES.de.md", "installer/app.iss", "src/claudios/i18n/strings_author.py"]
 
 
 def test_the_previous_author_name_is_gone_from_the_documents():
@@ -20,8 +20,9 @@ def test_the_program_texts_and_the_installer_use_the_new_author():
     for lang in ("de", "en"):
         for key in ("footer.before", "about.text", "about.licenses"):
             assert "conejito-vipe" in TEXTS[lang][key] and OLD not in TEXTS[lang][key].lower(), (lang, key)
-    text = (ROOT / "installer" / "claudios.iss").read_text("utf-8")
-    assert '#define AuthorName "conejito-vipe"' in text and "AppPublisher=GitHub - {#AuthorName}" in text
+    text = (ROOT / "installer" / "app.iss").read_text("utf-8")
+    assert '#define AuthorName "conejito-vipe"' in text
+    assert "AppPublisher=GitHub - {#AuthorName}" in (ROOT / "conejito_fw_setup" / "template.iss").read_text("utf-8")
 
 
 def rep(status, abort=None):
