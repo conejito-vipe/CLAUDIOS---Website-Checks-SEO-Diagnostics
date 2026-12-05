@@ -5,12 +5,14 @@ Tageslimits zurücksetzen oder die 3-Stunden-Sperre auslösen."""
 from __future__ import annotations
 
 import logging
+import shutil
 import sys
 from pathlib import Path
 
 from PySide6.QtCore import QProcess
 from PySide6.QtWidgets import QApplication, QMessageBox
 
+from .. import paths
 from ..components import manager
 from ..core import apikeys, crashlog
 from ..i18n.strings import t
@@ -28,6 +30,21 @@ def uninstaller_path(exe: Path | None = None, frozen: bool | None = None) -> Pat
         return None
     path = Path(exe or sys.executable).parent / "unins000.exe"
     return path if path.is_file() else None
+
+
+def remove_app_data(folder: Path, platform: str) -> bool:
+    """macOS hat keinen Deinstaller: der ganze Ordner ~/Library/Application Support/CLAUDIOS wird hier entfernt.
+    Unter Windows erledigt das der Deinstaller (Inno, UninstallDelete), dort bleibt der Ordner unangetastet.
+    Gibt False zurück, wenn der Ordner nicht ganz entfernt werden konnte."""
+    if platform != "darwin":
+        return True
+    try:
+        shutil.rmtree(folder)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return False
+    return not folder.exists()
 
 
 def perform_removal() -> list[str]:
@@ -48,6 +65,8 @@ def perform_removal() -> list[str]:
             apikeys.delete(service)
         except Exception:  # noqa: BLE001
             failed.append(f"apikey:{service}")
+    if not remove_app_data(paths.data_dir(), sys.platform):
+        failed.append("daten")
     return failed
 
 
