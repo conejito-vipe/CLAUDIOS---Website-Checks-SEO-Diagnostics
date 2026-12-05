@@ -75,7 +75,7 @@ def remove_app_data(folder: Path, platform: str, keep: frozenset[Path] = frozens
         return False
 
 
-def perform_removal(keep_data: bool = False) -> list[str]:
+def perform_removal(keep_data: bool = True) -> list[str]:
     """Entfernt die Werkzeuge, den Cache und die Protokolle. Ohne keep_data auch Einstellungen, Berichte, Verlauf und
     API-Schlüssel. Das Scan-Protokoll bleibt immer. Gibt die Namen der Teile zurück, die nicht entfernt werden konnten."""
     failed: list[str] = []

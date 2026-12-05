@@ -117,7 +117,7 @@ def test_removal_keeps_the_scan_log_and_deletes_keys_and_history(monkeypatch):
     monkeypatch.setattr(uninstall.history, "delete_all", lambda: history.append(1))
     monkeypatch.setitem(apikeys._STATE, "store", MemoryStore())
     apikeys.set_key("pagespeed", "p" * 30)
-    assert uninstall.perform_removal() == []
+    assert uninstall.perform_removal(keep_data=False) == []
     assert removed == ["tool:java", "cache", "logs"] and history == [1]
     assert not apikeys.has_key("pagespeed") and not any("audit" in key for key in removed)
 
@@ -127,7 +127,7 @@ def test_a_failing_part_is_reported_and_the_rest_continues(monkeypatch):
     monkeypatch.setattr(uninstall.manager, "uninstall", lambda keys, *a, **k: {"cache": "PermissionError"})
     monkeypatch.setattr(uninstall.history, "delete_all", lambda: 1 / 0)
     monkeypatch.setitem(apikeys._STATE, "store", MemoryStore())
-    assert uninstall.perform_removal() == ["cache", "history"]
+    assert uninstall.perform_removal(keep_data=False) == ["cache", "history"]
 
 
 @pytest.fixture(scope="module")

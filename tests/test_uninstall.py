@@ -48,7 +48,7 @@ def parts(monkeypatch):
 
 
 def test_removal_clears_components_history_and_api_keys(parts):
-    assert uninstall.perform_removal() == []
+    assert uninstall.perform_removal(keep_data=False) == []
     assert parts["removed"] == ["a", "b"] and parts["history"] == 1 and parts["keys"] == ["psi", "sb"]
 
 
@@ -56,7 +56,7 @@ def test_removal_names_every_part_that_could_not_be_removed(parts):
     parts["errors"] = {"b": "PermissionError"}
     parts["fail_history"] = True
     parts["fail_keys"] = {"sb"}
-    assert uninstall.perform_removal() == ["b", "history", "apikey:sb"]
+    assert uninstall.perform_removal(keep_data=False) == ["b", "history", "apikey:sb"]
     assert parts["keys"] == ["psi"]  # ein Fehler bricht die übrigen Schritte nicht ab
 
 
@@ -65,7 +65,7 @@ def test_removal_continues_when_the_component_list_cannot_be_read(parts, monkeyp
         raise RuntimeError("Sperrdatei defekt")
 
     monkeypatch.setattr(uninstall.manager, "uninstall_items", broken)
-    assert uninstall.perform_removal() == ["components"]
+    assert uninstall.perform_removal(keep_data=False) == ["components"]
     assert parts["removed"] == [] and parts["history"] == 1 and parts["keys"] == ["psi", "sb"]
 
 
