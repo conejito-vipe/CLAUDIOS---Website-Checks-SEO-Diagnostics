@@ -30,7 +30,7 @@ permissions:
 env:
   APP: "CLAUDIOS"
   PKG: "claudios"
-  DEPS: '"p" "i" "l" "l" "o" "w"'
+  DEPS: '"pillow"'
 
 jobs:
   tests:
