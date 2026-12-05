@@ -31,6 +31,11 @@ def alt_host(host: str, registrable: str) -> str | None:
     return "www." + host if host == registrable else None
 
 
+def is_foreign_host(host: str, own_host: str, registrable: str) -> bool:
+    """Ein Host gehört zu einer fremden Domain, wenn er weder der eigene Host noch unter der eigenen Domain liegt."""
+    return bool(host) and host != own_host and (get_sld(host) or host) != registrable
+
+
 def external_hosts(html: str, base: str, own_host: str, registrable: str) -> list[str]:
     """Hosts fremder Domains, die die Seite einbindet (Skripte, Bilder, Frames, Stile), sortiert und ohne Doppelte."""
     from bs4 import BeautifulSoup
@@ -42,7 +47,7 @@ def external_hosts(html: str, base: str, own_host: str, registrable: str) -> lis
             if tag == "link" and "stylesheet" not in [str(r).lower() for r in el.get("rel") or []]:
                 continue
             host = (urlsplit(urljoin(base, str(el[attr]).strip())).hostname or "").lower()
-            if host and host != own_host and (get_sld(host) or host) != registrable:
+            if is_foreign_host(host, own_host, registrable):
                 found.add(host)
     return sorted(found)
 

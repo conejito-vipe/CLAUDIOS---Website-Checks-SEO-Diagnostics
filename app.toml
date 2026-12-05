@@ -1,0 +1,22 @@
+# Beschreibung für das CONEJITO Framework (Bausteine, Website-Pflege, Release)
+name = "CLAUDIOS"
+slug = "claudios"
+package = "claudios"
+version = "1.1.0"
+repo = "conejito-vipe/CLAUDIOS---Website-Checks-SEO-Diagnostics"
+accent = "#f47c20"
+env_prefix = "CLAUDIOS"
+languages = ["de", "en"]
+resources = ["i18n/errors.json", "i18n/strings.py"]
+
+[framework]
+teile = ["core", "hilfe", "lizenz", "ui_qt", "website", "setup", "release"]
+
+[website]
+url = "https://conejito-claudios.pages.dev/"
+logo = "docs/assets/logo-full.png"
+projekt = "claudios"
+betriebssysteme = "Windows, macOS"
+
+[release]
+workflow = false
