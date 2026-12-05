@@ -24,6 +24,6 @@ testpath = "src"
 tests = "pytest"
 pre_tests = ["sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libglib2.0-0", "python -m pip install -e \".[dev,gui]\""]
 build_cmd = "python tools/ci.py"
-pre_build = ["python tools/make_installer_art.py"]
+pre_build = ["python -m pip install -e \".[gui]\"", "python tools/make_installer_art.py"]
 mac_steps = ["python tools/ci.py mac"]
 mac_checks = ["python tools/try_tools.py"]
