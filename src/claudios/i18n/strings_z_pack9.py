@@ -25,6 +25,11 @@ TEXTS["de"].update({
                              "Ändere, ersetze oder lösche die Datei audit.jsonl im Ordner logs nicht von Hand und "
                              f"kopiere sie nur zur Sicherung: sonst sperrt der Missbrauchsschutz neue Scans für {HOURS} "
                              "Stunden. Fortfahren?",
+    "app.uninstall.confirm.mac": "CLAUDIOS wird mit allen eingerichteten Werkzeugen (Komponenten) und dem Cache "
+                                 "entfernt. Danach startet die Deinstallation des Programms. Fortfahren?",
+    "app.uninstall.keep.question": "Sollen auch deine Einstellungen, der Verlauf, die Berichte und die gespeicherten "
+                                   "API-Schlüssel gelöscht werden? Bei Nein bleiben sie erhalten, damit du CLAUDIOS "
+                                   "später ohne neue Einrichtung wieder nutzen kannst.",
 })
 TEXTS["en"].update({
     "cmp.col.download": "Download", "cmp.col.disk": "Used", "cmp.approx": "approx. {size}",
@@ -43,4 +48,9 @@ TEXTS["en"].update({
                              "not reset the limits. Do not edit, replace or delete the file audit.jsonl in the logs "
                              f"folder by hand and copy it only as a backup: otherwise the abuse protection blocks new "
                              f"scans for {HOURS} hours. Continue?",
+    "app.uninstall.confirm.mac": "CLAUDIOS is removed together with all installed tools (components) and the cache. "
+                                 "Then the uninstallation of the program starts. Continue?",
+    "app.uninstall.keep.question": "Should your settings, history, reports and stored API keys be deleted as well? "
+                                   "If you answer No, they are kept so you can use CLAUDIOS again later without "
+                                   "setting it up anew.",
 })

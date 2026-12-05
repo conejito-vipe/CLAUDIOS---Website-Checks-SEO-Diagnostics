@@ -72,13 +72,19 @@ def test_removal_continues_when_the_component_list_cannot_be_read(parts, monkeyp
 @pytest.fixture
 def flow(monkeypatch):
     state = {"answer": QMessageBox.StandardButton.Yes, "warnings": [], "infos": [], "started": [], "quit": 0,
-             "closed": 0, "removed": 0, "failed": [], "installer": None, "stopped": []}
+             "closed": 0, "removed": 0, "failed": [], "installer": None, "stopped": [],
+             "keep_data": None, "questions": []}
 
     def warning(_parent, _title, text, *_rest):
         state["warnings"].append(text)
         return state["answer"]
 
     monkeypatch.setattr(uninstall.QMessageBox, "warning", staticmethod(warning))
+    def question(_parent, _title, text, *_rest):
+        state["questions"].append(text)
+        return state.get("rueckfrage", QMessageBox.StandardButton.No)
+
+    monkeypatch.setattr(uninstall.QMessageBox, "question", staticmethod(question))
     monkeypatch.setattr(uninstall.QMessageBox, "information",
                         staticmethod(lambda _p, _t, text: state["infos"].append(text)))
     monkeypatch.setattr(uninstall.QProcess, "startDetached", staticmethod(lambda path, args: state["started"].append(
@@ -86,8 +92,9 @@ def flow(monkeypatch):
     monkeypatch.setattr(uninstall.QApplication, "quit", staticmethod(lambda: state.__setitem__("quit", state["quit"] + 1)))
     monkeypatch.setattr(uninstall, "_close_logging", lambda: state.__setitem__("closed", state["closed"] + 1))
 
-    def removal():
+    def removal(keep_data=False):
         state["removed"] += 1
+        state["keep_data"] = keep_data
         return state["failed"]
 
     monkeypatch.setattr(uninstall, "perform_removal", removal)
@@ -124,3 +131,17 @@ def test_parts_that_failed_are_listed_before_the_uninstaller_starts(flow, tmp_pa
     uninstall.run_uninstall(_window(flow))
     assert len(flow["warnings"]) == 2 and "history, apikey:sb" in flow["warnings"][1]
     assert flow["quit"] == 1
+
+
+def test_mac_asks_whether_settings_go_and_keeps_them_by_default(flow, monkeypatch):
+    monkeypatch.setattr(uninstall, "sys", SimpleNamespace(platform="darwin", frozen=False, executable=""))
+    uninstall.run_uninstall(_window(flow))
+    assert len(flow["questions"]) == 1 and flow["keep_data"] is True
+    assert flow["removed"] == 1
+
+
+def test_mac_rueckfrage_yes_removes_settings_too(flow, monkeypatch):
+    monkeypatch.setattr(uninstall, "sys", SimpleNamespace(platform="darwin", frozen=False, executable=""))
+    flow["rueckfrage"] = QMessageBox.StandardButton.Yes
+    uninstall.run_uninstall(_window(flow))
+    assert flow["keep_data"] is False
