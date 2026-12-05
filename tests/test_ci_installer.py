@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
-ISS = (ROOT / "installer" / "claudios.iss").read_text("utf-8")
+ISS = (ROOT / "installer" / "app.iss").read_text("utf-8") + (ROOT / "conejito_fw_setup" / "template.iss").read_text("utf-8")
 
 
 def test_every_action_is_pinned_to_a_commit():
@@ -15,8 +15,8 @@ def test_every_action_is_pinned_to_a_commit():
 
 
 def test_installer_asks_before_update_repair_or_downgrade_but_never_when_silent():
-    app_id = re.search(r"AppId=\{\{([0-9A-F-]{36})\}", ISS).group(1)
-    assert app_id in ISS.split("[Code]", 1)[1]  # der Deinstallations-Schlüssel gehört zur selben AppId
+    assert "AppId={{{#AppGuid}}" in ISS and "#define AppGuid \"6E1D2B34-7C59-4C0A-9F3A-2D5B8E41A7C9\"" in ISS  # gleiche AppId wie bisher
+    assert "UninstKey = 'Software" in ISS and "{{#AppGuid}}_is1" in ISS  # der Deinstallations-Schlüssel gehört zur selben AppId
     for key in ("UpdateAsk", "SameAsk", "OlderAsk"):
         assert f"german.{key}=" in ISS and f"english.{key}=" in ISS
     code = ISS.split("InitializeSetup", 1)[1]

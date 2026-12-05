@@ -32,9 +32,10 @@ def test_no_document_or_setting_still_claims_the_mit_licence_for_the_code():
 def test_the_documents_point_to_the_licence_and_the_installer_shows_it_per_language():
     for rel in ("README.md", "README.de.md"):
         assert "LICENSE" in read(rel), rel
-    iss = read("installer/claudios.iss")
-    assert 'LicenseFile: "..\\LICENSE.de.txt"' in iss and 'LicenseFile: "..\\LICENSE"' in iss
-    assert "LICENSE.de.txt" in iss.split("[Files]")[1]
+    iss = read("installer/app.iss") + read("conejito_fw_setup/template.iss")
+    assert '#define LicenseDe "..\\LICENSE.de.txt"' in iss and 'LicenseFile: "..\\LICENSE"' in iss
+    assert 'LicenseFile: "{#LicenseDe}"' in iss
+    assert "Copy-Item LICENSE, LICENSE.de.txt" in read(".github/workflows/build-windows.yml")  # Lizenz kommt in den Programmordner
 
 
 def test_code_contributions_are_declined():

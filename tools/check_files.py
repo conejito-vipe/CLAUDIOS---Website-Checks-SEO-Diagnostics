@@ -24,7 +24,7 @@ REQUIRED: list[tuple[str, list[str]]] = [
     ("Hauptordner", ["pyproject.toml", "LICENSE", ".gitignore", "README.md", "README.de.md", "SECURITY.md",
                      "THREAT_MODEL.md", "FAQ.md", "CONTRIBUTING.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md",
                      "THIRD_PARTY_NOTICES.md", "assets/ASSETS.md", "assets/logo-full.png", "docs/GOOGLE_SETUP.md",
-                     "installer/launcher.py", "installer/claudios.iss"]),
+                     "installer/launcher.py", "installer/app.iss"]),
     ("Werkzeuge", files("tools/", ".py", "count_loc update_lock check_files make_sbom find_duplicates")),
     ("GitHub", [".github/dependabot.yml", ".github/pull_request_template.md",
                 ".github/ISSUE_TEMPLATE/bug_report.yml"]

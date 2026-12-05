@@ -186,6 +186,7 @@ async def test_an_aborted_scan_gets_no_score(tmp_path):
 
 def test_the_installer_script_uses_the_full_title_and_a_placeholder_for_the_author():
     root = Path(__file__).resolve().parent.parent
-    text = (root / "installer" / "claudios.iss").read_text("utf-8")
-    assert "CLAUDIOS - Website-Checks-SEO-Diagnostics" in text and "conejito-vipe" in text
-    assert "AppPublisher=GitHub - " in text and "OutputBaseFilename=CLAUDIOS-Setup-" in text
+    text = (root / "installer" / "app.iss").read_text("utf-8")
+    vorlage = (root / "conejito_fw_setup" / "template.iss").read_text("utf-8")
+    assert "CLAUDIOS - Website-Checks-SEO-Diagnostics" in text and '#define AuthorName "conejito-vipe"' in text
+    assert "AppPublisher=GitHub - {#AuthorName}" in vorlage and "OutputBaseFilename={#AppShortName}-Setup-" in vorlage
