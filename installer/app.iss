@@ -13,7 +13,6 @@
 #define AppIcon "art\app.ico"
 #define AuthorName "conejito-vipe"
 #define LicenseDe "..\LICENSE.de.txt"
-#define AppSrcDir "..\dist\CLAUDIOS"
 #define AppArtDir "art"
 #define WizardSmallFile "wizard-small.bmp"
 #define PersonalDir "{localappdata}\CLAUDIOS\config"
