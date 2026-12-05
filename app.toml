@@ -19,7 +19,7 @@ projekt = "claudios"
 betriebssysteme = "Windows, macOS"
 
 [release]
-deps = "pyinstaller>=6.10 pillow"
+deps = "pillow"
 testpath = "src"
 tests = "pytest"
 pre_tests = ["sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libglib2.0-0", "python -m pip install -e \".[dev,gui]\""]
