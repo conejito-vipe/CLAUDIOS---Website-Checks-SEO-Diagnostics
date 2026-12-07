@@ -83,6 +83,8 @@ def pyinstaller(name: str, extra: list[str], out: str) -> None:
     opts += ["--collect-data", "certifi", "--hidden-import", "dns.query",
              "--add-data", "%s%sclaudios/assets" % (os.path.join(ROOT, "assets"), os.pathsep)]
     opts += extra + [os.path.join(ROOT, "installer", "launcher.py")]
+    # Zeilenzahl für die Fußzeile: im Build gibt es keine .py-Dateien mehr, dort liest buildinfo.python_lines() build_info.json
+    subprocess.run([PY, os.path.join(ROOT, "tools", "count_loc.py")], cwd=ROOT, check=True)
     subprocess.run([PY, "-m", "PyInstaller", *opts], cwd=ROOT, check=True)
 
 
