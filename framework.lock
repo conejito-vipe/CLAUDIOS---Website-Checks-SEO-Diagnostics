@@ -1,9 +1,10 @@
 {
  "files": {
-  "conejito_fw/__init__.py": "d6a707d195d2545cb82bdc09b57eed3cc875f7410b291072c6deb37000a35d87",
-  "conejito_fw/app.py": "2f67f79e54b483548a5c0cc264beba8752a3268199f947a1daa4bc009eb2a171",
+  "conejito_fw/__init__.py": "2dc64757fa1a75833f203eb949bd9f679fa22f3a507b95c870d05e18e3208ff8",
+  "conejito_fw/app.py": "48a0a3389c1fe0f1aab798cf12c65dc60e50760dccbbaab204035f7a7c882f1a",
   "conejito_fw/check.py": "782a2f0d7ef3a326540bb813ea23f6d2af7495b7e4ed34c22decfc97d42d5bde",
   "conejito_fw/core/crashlog.py": "cc81844edb85c63ca1ebc54770a255faf8d4a1ddc94fe4a301cc1e698468bd1d",
+  "conejito_fw/core/exeupdate.py": "c99419dc740699b9a37254c87a9e66164a1006da8f7074e51fa71fa23dbeeb05",
   "conejito_fw/core/i18n.py": "9552ed752e1a1601895a3d4da50783d40f4361e0925ac78b6c3266a29ef4e4dd",
   "conejito_fw/core/instance.py": "c45a06a8fc292a3e3ca1d301920bf733d4f7d2b34d2f0c1897b45ea0fb72a150",
   "conejito_fw/core/loc.py": "5b808ccbc9af1718c84df0dbd29dd4c2ce67c10d1bd469e98e33fe39ead6a012",
@@ -34,7 +35,7 @@
   "conejito_fw_setup/wizard.bmp": "83fb4e85439493e7c6015b3726c78d4d1537ac94c0d69a58ac78d552a6ed5714",
   "conejito_fw_setup/wizard_small.bmp": "13dfd2121bbb09b0634953d0e734c3d7ba24e8bc00a443a0e895eaba9ae70007"
  },
- "framework": "0.3.7",
+ "framework": "0.3.8",
  "teile": [
   "core",
   "dashboard",
