@@ -7,10 +7,10 @@ from .strings import TEXTS
 AUTHOR = "conejito-vipe"
 
 TEXTS["de"].update({
-    "footer.before": f"vibecoded with Claude (Anthropic) by {AUTHOR} with love",
+    "footer.before": f"vibecoded for humans not systems by {AUTHOR} with Claude (Anthropic)",
     "about.text": "CLAUDIOS {version}\nWebsite Checks, SEO & Diagnostics\n\n"
-                  f"Freeware · vibecoded with Claude (Anthropic) by {AUTHOR} with love ♥\n"
-                  "{lines} Zeilen Python\n\n"
+                  f"Freeware · vibecoded for humans not systems by {AUTHOR} with Claude (Anthropic)\n"
+                  "{lines} Zeilen Python-Code\n\n"
                   "Keine Gewährleistung und Haftung, soweit gesetzlich zulässig.\n"
                   "Nur für eigene oder ausdrücklich freigegebene Websites. Ergebnisse sind technische "
                   "Indizien, keine Rechtsberatung.\n\nProjekt: {repo}",
@@ -22,10 +22,10 @@ TEXTS["de"].update({
                       "Quellen und Details: THIRD_PARTY_NOTICES.de.md und assets/ASSETS.de.md im Repository.",
 })
 TEXTS["en"].update({
-    "footer.before": f"vibecoded with Claude (Anthropic) by {AUTHOR} with love",
+    "footer.before": f"vibecoded for humans not systems by {AUTHOR} with Claude (Anthropic)",
     "about.text": "CLAUDIOS {version}\nWebsite Checks, SEO & Diagnostics\n\n"
-                  f"Freeware · vibecoded with Claude (Anthropic) by {AUTHOR} with love ♥\n"
-                  "{lines} lines of Python\n\n"
+                  f"Freeware · vibecoded for humans not systems by {AUTHOR} with Claude (Anthropic)\n"
+                  "{lines} lines of Python code\n\n"
                   "No warranty and no liability, as far as legally permitted.\n"
                   "Only for your own or explicitly authorised websites. Results are technical "
                   "indications, not legal advice.\n\nProject: {repo}",

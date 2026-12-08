@@ -1,25 +1,22 @@
-"""Symbole der Navigationsleiste (Entwurf B): schmale Icon-Leiste. Die Symbole sind Strichgrafiken (SVG-Pfade), die zur
-Laufzeit in der Farbe des Zustands gezeichnet werden. Der Text der Einträge bleibt gesetzt (Tooltip, Screenreader, Tests);
-der Delegate zeichnet nur das Symbol."""
+"""Symbole der Navigationsleiste (Entwurf B): schmale Icon-Leiste mit Beschriftung unter dem Symbol. Die Symbole sind
+Strichgrafiken (SVG-Pfade), die zur Laufzeit in der Farbe des Zustands gezeichnet werden. Zeichnen und Maße kommen aus
+rail.py (identisch mit conejito_fw/ui_qt/rail.py des CONEJITO Frameworks; ein Test prüft die Gleichheit)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
-from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import QStyle, QStyledItemDelegate
+from PySide6.QtGui import QIcon
 
+from . import rail
+from .rail import RAIL_W, SIZE  # noqa: F401 (RAIL_W: Breite der Leiste, von hier aus weitergereicht)
 from .theme import MUTED, ORANGE_HI, ORANGE_SOFT, SURFACE2
 
-SIZE = 22
-RAIL_ITEM = 48
-RAIL_W = 116  # Breite der Leiste: Symbol mit Beschriftung darunter
-RAIL_H = 48
+RAIL_ITEM = 48  # Kantenlänge des Knopfes unter der Leiste (Deinstallieren)
 PATHS = {
     "nav.scan": "M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z",
     "nav.results": "M4 20V10M10 20V4M16 20v-7M22 20H2",
     "nav.findings": "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
     "nav.services": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
     "nav.gsc": "M3 17l6-6 4 4 8-8M15 7h6v6",
+    "nav.dashboard": "M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z",
     "nav.components": "M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8",
     "nav.export": "M12 3v12M7 10l5 5 5-5M4 21h16",
     "nav.settings": "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4",
@@ -30,55 +27,12 @@ PATHS = {
 FALLBACK = "M12 12h.01"
 
 
-def _pixmap(path: str, color: str, size: int, ratio: float = 2.0) -> QPixmap:
-    svg = (f'<svg viewBox="0 0 24 24" fill="none" stroke="{color}" '
-           f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>')
-    pixmap = QPixmap(int(size * ratio), int(size * ratio))
-    pixmap.setDevicePixelRatio(ratio)
-    pixmap.fill(Qt.GlobalColor.transparent)
-    painter = QPainter(pixmap)
-    QSvgRenderer(svg.encode("utf-8")).render(painter, QRectF(0, 0, size, size))
-    painter.end()
-    return pixmap
-
-
 def nav_icon(key: str, normal: str = MUTED, active: str = ORANGE_HI, size: int = SIZE) -> QIcon:
-    path = PATHS.get(key, FALLBACK)
-    icon = QIcon()
-    icon.addPixmap(_pixmap(path, normal, size), QIcon.Mode.Normal)
-    icon.addPixmap(_pixmap(path, active, size), QIcon.Mode.Selected)
-    icon.addPixmap(_pixmap(path, active, size), QIcon.Mode.Active)
-    return icon
+    return rail.nav_icon(PATHS.get(key, FALLBACK), normal, active, size)
 
 
-class RailDelegate(QStyledItemDelegate):
-    """Zeichnet je Eintrag nur ein Symbol auf einer abgerundeten Fläche (gewählt: Akzent, darüber: Hover)."""
+class RailDelegate(rail.RailDelegate):
+    """Eintrag der Leiste in den Farben von CLAUDIOS."""
 
-    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt-Name)
-        return QSize(RAIL_W - 8, RAIL_H)
-
-    def paint(self, painter, option, index) -> None:  # noqa: N802 (Qt-Name)
-        selected = bool(option.state & QStyle.StateFlag.State_Selected)
-        hover = bool(option.state & QStyle.StateFlag.State_MouseOver)
-        painter.save()
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        if selected or hover:
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(ORANGE_SOFT if selected else SURFACE2))
-            painter.drawRoundedRect(QRectF(option.rect).adjusted(1, 1, -1, -1), 10, 10)
-        icon = index.data(Qt.ItemDataRole.DecorationRole)
-        if isinstance(icon, QIcon):
-            mode = QIcon.Mode.Selected if selected else QIcon.Mode.Normal
-            side = SIZE
-            left = option.rect.x() + (option.rect.width() - side) // 2
-            top = option.rect.y() + 8
-            icon.paint(painter, left, top, side, side, Qt.AlignmentFlag.AlignCenter, mode)
-        font = QFont(option.font)
-        font.setPixelSize(11)
-        painter.setFont(font)
-        painter.setPen(QColor(ORANGE_HI if selected else MUTED))
-        label = painter.fontMetrics().elidedText(str(index.data(Qt.ItemDataRole.DisplayRole) or ""),
-                                                 Qt.TextElideMode.ElideRight, option.rect.width() - 6)
-        text_rect = QRectF(option.rect.x() + 3, option.rect.y() + 8 + SIZE + 4, option.rect.width() - 6, 16)
-        painter.drawText(text_rect, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop, label)
-        painter.restore()
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent, selected_bg=ORANGE_SOFT, hover_bg=SURFACE2, active=ORANGE_HI, muted=MUTED)

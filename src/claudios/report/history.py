@@ -120,6 +120,40 @@ def save(record: dict, now: datetime | None = None) -> Path | None:
     return path
 
 
+def delete_host(host: str) -> int:
+    """Löscht den Verlauf einer Domain; gibt die Zahl der entfernten Dateien zurück."""
+    removed = 0
+    for path in runs(host):
+        try:
+            path.unlink()
+            removed += 1
+        except OSError:
+            continue
+    return removed
+
+
+def all_runs(lang: str = "de") -> list[dict]:
+    """Alle gespeicherten Scans im Format des Dashboards (core/dashboard.py): Schwere 3 und 4 zählen als kritisch, 2 als Warnung."""
+    folder = history_dir()
+    out = []
+    for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        record = load(path)
+        if record is None or not isinstance(record.get("host"), str):
+            continue
+        try:
+            ts = datetime.fromisoformat(record["saved"]).timestamp()
+        except ValueError:
+            continue
+        findings, counts = [], {"crit": 0, "warn": 0, "info": 0}
+        for item in record["findings"]:
+            sev = "crit" if item["severity"] >= 3 else "warn" if item["severity"] == 2 else "info"
+            counts[sev] += 1
+            findings.append([item["check_id"], sev, item["msg_en" if lang == "en" else "msg_de"]])
+        out.append({"ts": ts, "site": record["host"], "label": record["host"], "score": record["score"],
+                    "counts": counts, "findings": findings})
+    return out
+
+
 def delete_all() -> int:
     folder = history_dir()
     removed = 0

@@ -273,25 +273,6 @@ class CardWindow(QWidget):
         return super().eventFilter(watched, event)
 
 
-class HeartWidget(QWidget):
-    """Das Herz wird gezeichnet statt als Emoji, damit es auf jedem Windows gleich aussieht."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.setFixedSize(14, 14)
-
-    def paintEvent(self, event) -> None:  # noqa: N802
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        path = QPainterPath()
-        path.moveTo(7, 13)
-        path.cubicTo(-3, 6, 2, -2, 7, 3.5)
-        path.cubicTo(12, -2, 17, 6, 7, 13)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor("#E0245E"))
-        painter.drawPath(path)
-
-
 class Footer(QWidget):
     """Fußzeile, im Fenster zentriert."""
 
@@ -310,7 +291,6 @@ class Footer(QWidget):
             label.setTextFormat(Qt.TextFormat.PlainText)
         lay.addStretch(1)
         lay.addWidget(self.before)
-        lay.addWidget(HeartWidget())
         lay.addWidget(self.after)
         lay.addStretch(1)
 

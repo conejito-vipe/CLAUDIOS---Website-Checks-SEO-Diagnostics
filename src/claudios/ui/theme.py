@@ -22,6 +22,8 @@ QLabel#pill { background: %ORANGE%; color: %ON_ORANGE%; font-weight: 700; paddin
 QLabel#muted { color: %MUTED%; }
 QLabel#logofallback { font-size: 54px; font-weight: 800; color: %ORANGE%; }
 QFrame#panel { background: %SURFACE%; border: 1px solid %LINE%; border-radius: 14px; }
+QFrame#dashcard, QFrame#dashtile { background: %SURFACE%; border: 1px solid %LINE%; border-radius: 12px; }
+QFrame#dashcard QLabel, QFrame#dashtile QLabel { background: transparent; }
 QFrame#infoitem { background: transparent; border: none; border-left: 3px solid %ORANGE%; }
 QPushButton { background: %SURFACE2%; border: 1px solid %LINE2%; border-radius: 8px; padding: 6px 14px; color: %INK%; }
 QPushButton:hover { border-color: %ORANGE%; }
@@ -35,7 +37,7 @@ QPushButton#langbtn { border: none; background: transparent; padding: 3px 8px; f
 QPushButton#langbtn:checked { color: %ORANGE_HI%; }
 QProgressBar { background: %TRACK%; border: none; border-radius: 2px; max-height: 4px; min-height: 4px; }
 QProgressBar::chunk { background: %ORANGE%; border-radius: 2px; }
-QListWidget#nav { background: transparent; border: none; outline: none; }
+QListWidget#nav { background: transparent; border: none; outline: none; padding: 0; margin: 0; }
 QLineEdit, QComboBox, QPlainTextEdit, QTextBrowser, QTextEdit, QTableWidget, QTreeWidget, QListWidget {
     background: %BG_DEEP%; border: 1px solid %LINE2%; border-radius: 8px; padding: 6px; color: %INK%;
     selection-background-color: %ORANGE%; selection-color: %ON_ORANGE%; }

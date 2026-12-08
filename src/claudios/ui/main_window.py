@@ -8,8 +8,8 @@ import pkgutil
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
-    QAbstractScrollArea,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -35,6 +35,7 @@ from .helppage import HelpPage
 from .highlight import attach
 from .navicons import RAIL_ITEM, RAIL_W, SIZE, RailDelegate, nav_icon
 from .pages import ScanPage, SettingsPage
+from .rail import row_height
 from .results_page import ResultsPage
 from .uninstall import run_uninstall
 from .widgets import CardWindow, load_rail_logo
@@ -82,6 +83,7 @@ class MainWindow(CardWindow):
         self.resize(1040, 700)
         self.setMinimumSize(760, 520)
         self._prev = 0
+        self._help_from = 0
         self._scan_running = False
         self.last_result = None
 
@@ -94,8 +96,9 @@ class MainWindow(CardWindow):
         self.pages = [self.scan, self.results, self.help, self.components, self.settings_page]
         keys = list(BASE_KEYS)
         for key, page in _discover_pages(self):
-            keys.append(key)
-            self.pages.append(page)
+            at = keys.index("nav.components") if key == "nav.dashboard" else len(keys)  # Dashboard direkt hinter Ergebnis/Hilfe
+            keys.insert(at, key)
+            self.pages.insert(at, page)
         keys.append("nav.about")
         self.nav_keys = tuple(keys)
         self.about_row = len(keys) - 1
@@ -117,18 +120,19 @@ class MainWindow(CardWindow):
             _item.setIcon(nav_icon(_key))
             self.nav.addItem(_item)
         self.nav.item(self.nav_keys.index("nav.help")).setHidden(True)  # „Hilfe“ öffnet der Knopf in der Titelleiste
+        shown = self.nav.count() - 1  # Qt zählt den versteckten Eintrag in der Höhe mit: Höhe selbst setzen
+        self.nav.setFixedHeight(shown * row_height(self.nav.font()) + 2 * self.nav.frameWidth())
         self.uninstall_btn = QPushButton()
         self.uninstall_btn.setObjectName("railbtn")
         self.uninstall_btn.setIcon(nav_icon("uninstall", normal="#E57373", active="#FF8A80"))
         self.uninstall_btn.setIconSize(QSize(SIZE, SIZE))
         self.uninstall_btn.setFixedSize(RAIL_ITEM, RAIL_ITEM)
         self.uninstall_btn.clicked.connect(self.uninstall_all)
-        side = QWidget()
+        self.side = side = QWidget()
         side.setFixedWidth(RAIL_W + 8)
         side_lay = QVBoxLayout(side)
         side_lay.setContentsMargins(0, 0, 0, 0)
         side_lay.setSpacing(8)
-        self.nav.setSizeAdjustPolicy(QAbstractScrollArea.SizeAdjustPolicy.AdjustToContents)
         self.live_box = QWidget()  # Anzeige eines laufenden Scans, auf jeder Seite sichtbar (Leiste unter dem Inhalt)
         live_lay = QHBoxLayout(self.live_box)
         live_lay.setContentsMargins(24, 0, 24, 6)
@@ -176,6 +180,7 @@ class MainWindow(CardWindow):
 
         self.titlebar.langChanged.connect(self.set_language)
         self.titlebar.helpRequested.connect(self.show_help)
+        self.help.closeRequested.connect(self.close_help)
         self.footer.clicked.connect(self.show_about)
         self.nav.currentRowChanged.connect(self._on_nav)
         self.scan.scan_finished.connect(self._on_result)
@@ -185,6 +190,16 @@ class MainWindow(CardWindow):
         self.retranslate()
         self._heartbeat = Heartbeat(self)  # Wächter gegen Einfrieren (nur mit Absturz-Spur aktiv)
         self.nav.setCurrentRow(0)
+        self._fit_to_rail()
+
+    def _fit_to_rail(self) -> None:
+        """Das Fenster ist so hoch, dass alle Einträge der Leiste (bis „Info“) und der Knopf darunter sichtbar sind, höchstens so
+        hoch wie der Bildschirm."""
+        screen = self.screen() or QGuiApplication.primaryScreen()
+        limit = screen.availableGeometry().height() - 24 if screen is not None else 10_000
+        need = (self.side.sizeHint().height() + self.titlebar.sizeHint().height() + self.footer.sizeHint().height() + 72)
+        self.setMinimumSize(760, min(max(520, need), limit))
+        self.resize(1040, min(max(700, need + 40), limit))
 
     def _attach_details(self) -> None:
         self.detail.attach_panel(self.results.table, self.results.explain)  # Spalte rechts statt Dialog
@@ -216,7 +231,13 @@ class MainWindow(CardWindow):
         self.retranslate()
 
     def show_help(self) -> None:
-        self.nav.setCurrentRow(self.nav_keys.index("nav.help"))
+        help_row = self.nav_keys.index("nav.help")
+        if self._prev != help_row:
+            self._help_from = self._prev  # dorthin führt das Schließen-Kreuz zurück
+        self.nav.setCurrentRow(help_row)
+
+    def close_help(self) -> None:
+        self.nav.setCurrentRow(self._help_from)
 
     def show_about(self) -> None:
         AboutDialog(self).exec()
