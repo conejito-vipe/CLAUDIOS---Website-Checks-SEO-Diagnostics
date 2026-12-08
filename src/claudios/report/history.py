@@ -133,7 +133,7 @@ def delete_host(host: str) -> int:
 
 
 def all_runs(lang: str = "de") -> list[dict]:
-    """Alle gespeicherten Scans im Format des Dashboards (core/dashboard.py): Schwere 3 und 4 zählen als kritisch, 2 als Warnung."""
+    """Alle gespeicherten Scans im Format des Dashboards (conejito_fw.dashboard): Schwere 3 und 4 zählen als kritisch, 2 als Warnung."""
     folder = history_dir()
     out = []
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:

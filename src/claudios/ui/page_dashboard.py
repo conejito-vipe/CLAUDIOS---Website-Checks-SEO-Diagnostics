@@ -1,5 +1,5 @@
 """Seite 'Dashboard': Stand aller geprüften Websites aus dem Verlauf (Wertung, Verlauf, Vergleich zur Prüfung davor, Hinweise).
-Rechnen: core/dashboard.py, Anzeige: ui/dashboard_view.py (beide identisch mit conejito_fw, ein Test prüft die Gleichheit).
+Rechnen: conejito_fw.dashboard, Anzeige: conejito_fw.ui_qt.dashboard (CONEJITO Framework, zur Laufzeit eingebunden).
 Füllt sich bei jedem fertigen Scan (window.scan.scan_finished) und über 'Aktualisieren'."""
 from __future__ import annotations
 
@@ -7,10 +7,11 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QVBoxLayout, QWidget
 
-from ..core import dashboard
+from conejito_fw import dashboard
+from conejito_fw.ui_qt.dashboard import DashboardView
+
 from ..i18n.strings import get_lang, t
 from ..report import history
-from .dashboard_view import DashboardView
 from .dialogs import error_info, show_error
 
 NAV_KEY = "nav.dashboard"

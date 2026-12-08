@@ -33,7 +33,7 @@ def window(qapp, tmp_path, monkeypatch):
 def test_the_rail_row_is_tall_enough_for_icon_gap_and_label(qapp):
     from PySide6.QtGui import QFontMetrics
 
-    from claudios.ui import rail
+    from conejito_fw.ui_qt import rail
 
     font = rail.label_font()
     content = rail.SIZE + rail.GAP + QFontMetrics(font).height()
@@ -46,8 +46,8 @@ def test_icon_and_label_sit_centered_in_the_row_and_nothing_is_cut_off(qapp):
     from PySide6.QtGui import QColor, QImage, QPainter, QStandardItem, QStandardItemModel
     from PySide6.QtWidgets import QStyle, QStyleOptionViewItem
 
-    from claudios.ui import rail
     from claudios.ui.navicons import nav_icon
+    from conejito_fw.ui_qt import rail
 
     model = QStandardItemModel()
     item = QStandardItem("Ergebnisse gÄg")
@@ -71,7 +71,7 @@ def test_icon_and_label_sit_centered_in_the_row_and_nothing_is_cut_off(qapp):
 
 
 def test_the_window_is_tall_enough_to_show_every_rail_entry(window):
-    from claudios.ui import rail
+    from conejito_fw.ui_qt import rail
 
     visible = sum(1 for i in range(window.nav.count()) if not window.nav.item(i).isHidden())
     assert window.nav.height() >= visible * rail.row_height(window.nav.font())  # Rahmen je nach Stil, nie weniger als die Zeilen
@@ -124,23 +124,11 @@ def test_the_expert_window_closes_before_the_services_page_opens(qapp):
     assert opened == [False] and not box.dialog.isVisible()
 
 
-def test_the_rail_module_equals_the_framework_copy():
-    copy = ROOT / "conejito_fw" / "ui_qt" / "rail.py"
-    if not copy.exists():
-        pytest.skip("kein Framework-Ordner in dieser Umgebung")
-    assert (ROOT / "src" / "claudios" / "ui" / "rail.py").read_text("utf-8") == copy.read_text("utf-8")
-
-
-def _fw(rel):
-    from pathlib import Path
-    return Path(__file__).resolve().parents[1] / "conejito_fw" / rel
-
-
 def test_dashboard_adapter_und_seite(tmp_path, monkeypatch):
     from datetime import UTC, datetime
 
-    from claudios.core import dashboard
     from claudios.report import history
+    from conejito_fw import dashboard
 
     monkeypatch.setattr(history, "history_dir", lambda: tmp_path)
     for day, sev in ((1, 4), (2, 2)):
@@ -153,12 +141,13 @@ def test_dashboard_adapter_und_seite(tmp_path, monkeypatch):
     assert history.delete_host("a.de") == 2 and history.all_runs() == []
 
 
-def test_dashboard_kopien_gleich_framework():
-    import pytest
-    pairs = (("dashboard/__init__.py", "src/claudios/core/dashboard.py"), ("ui_qt/dashboard.py", "src/claudios/ui/dashboard_view.py"))
-    from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
-    for fw, mine in pairs:
-        if not _fw(fw).exists():
-            pytest.skip("Framework nicht im Repo")
-        assert _fw(fw).read_text("utf-8") == (root / mine).read_text("utf-8")
+def test_framework_wird_zur_laufzeit_benutzt_und_gebuendelt():
+    """Keine Kopien mehr: die App importiert conejito_fw, Paket und PyInstaller-Build enthalten es."""
+    from claudios.ui import navicons, page_dashboard
+
+    assert navicons.rail.__name__ == "conejito_fw.ui_qt.rail"
+    assert page_dashboard.dashboard.__name__ == "conejito_fw.dashboard"
+    for gone in ("ui/rail.py", "core/dashboard.py", "ui/dashboard_view.py"):
+        assert not (ROOT / "src" / "claudios" / gone).exists()
+    assert '"conejito_fw*"' in (ROOT / "pyproject.toml").read_text("utf-8")
+    assert '"--paths", ROOT, "--paths"' in (ROOT / "tools" / "ci.py").read_text("utf-8")
