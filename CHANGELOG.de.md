@@ -2,7 +2,14 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
-## 1.1.0 (unveröffentlicht)
+## 1.1.1
+
+- **Fußzeile:** zeigt wieder die Zahl der Python-Zeilen; der Build schreibt `build_info.json`, vorher zeigte das Programm 0.
+- **Oberfläche:** Seitenleiste ohne abgeschnittene Beschriftung, Fenstergröße, Fußzeile, Schließen-Kreuz in der Hilfe, Experten-Fenster, Dashboard (CONEJITO Framework 0.3.7/0.3.8).
+- **Framework zur Laufzeit:** Seitenleiste und Dashboard kommen aus dem mitgelieferten CONEJITO Framework statt aus Kopien; das Framework gehört zum Paket und zum PyInstaller-Build.
+- **Sicherheit:** minimatch im npm-Komponenten-Lock auf 11.0.10 aktualisiert (CVE-2026-141514).
+
+## 1.1.0
 
 - **Neue Prüfungen (passiv):** Adress-Varianten (http, www; `SEO-VAR-001`), Sitemap im Abgleich mit dem Crawl (`SEO-SMX-001`), Bilder (`HTM-IMG-002`), Caching und Kompression von CSS/JS (`SEO-ACH-001`), HTTP-Protokoll und Antwortzeit (`SEO-HTV-001`), HSTS-Preload und Zertifikatsnamen (`TLS-EXT-001`), Tastaturbedienung und Bewegung (`HTM-KEY-001`), Seitengewicht und blockierende Skripte (`SEO-WGT-001`), Barrierefreiheitserklärung (`PRV-BFS-001`), Global Privacy Control (`PRV-GPC-001`), BIMI (`DNS-BIM-001`), DANE/TLSA (`DNS-DAN-001`), Ablauf der Domains eingebundener Fremdskripte (`SEC-SUP-001`, nur mit dem RDAP-Schalter).
 - **Neuer Dienst (optional):** Zertifikats-Logs über crt.sh (`SEC-CTL-001`, Schalter auf der Seite Externe Dienste, Standard aus, gesendet wird nur die registrierbare Domain).

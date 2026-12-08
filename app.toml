@@ -2,7 +2,7 @@
 name = "CLAUDIOS"
 slug = "claudios"
 package = "claudios"
-version = "1.1.0"
+version = "1.1.1"
 repo = "conejito-vipe/CLAUDIOS---Website-Checks-SEO-Diagnostics"
 accent = "#f47c20"
 env_prefix = "CLAUDIOS"

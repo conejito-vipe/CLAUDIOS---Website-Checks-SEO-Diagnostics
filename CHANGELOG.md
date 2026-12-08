@@ -2,7 +2,14 @@
 
 Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## 1.1.0 (unreleased)
+## 1.1.1
+
+- **Footer:** shows the number of Python lines again; the build writes `build_info.json`, before the program showed 0.
+- **Interface:** sidebar without clipped labels, window size, footer, close cross in the help, expert window, dashboard (CONEJITO Framework 0.3.7/0.3.8).
+- **Framework at runtime:** sidebar and dashboard come from the bundled CONEJITO Framework instead of copies; the framework is part of the package and of the PyInstaller build.
+- **Security:** minimatch updated to 11.0.10 in the npm component lock (CVE-2026-141514).
+
+## 1.1.0
 
 - **New checks (passive):** address variants (http, www; `SEO-VAR-001`), sitemap compared with the crawl (`SEO-SMX-001`), images (`HTM-IMG-002`), caching and compression of CSS/JS (`SEO-ACH-001`), HTTP protocol and response time (`SEO-HTV-001`), HSTS preload and certificate names (`TLS-EXT-001`), keyboard operation and motion (`HTM-KEY-001`), page weight and blocking scripts (`SEO-WGT-001`), accessibility statement (`PRV-BFS-001`), Global Privacy Control (`PRV-GPC-001`), BIMI (`DNS-BIM-001`), DANE/TLSA (`DNS-DAN-001`), expiry of the domains of third-party scripts (`SEC-SUP-001`, only with the RDAP switch).
 - **New opt-in service:** certificate logs via crt.sh (`SEC-CTL-001`, switch on the External services page, default off, only the registrable domain is sent).
