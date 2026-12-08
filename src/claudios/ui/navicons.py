@@ -1,12 +1,13 @@
 """Symbole der Navigationsleiste (Entwurf B): schmale Icon-Leiste mit Beschriftung unter dem Symbol. Die Symbole sind
 Strichgrafiken (SVG-Pfade), die zur Laufzeit in der Farbe des Zustands gezeichnet werden. Zeichnen und Maße kommen aus
-rail.py (identisch mit conejito_fw/ui_qt/rail.py des CONEJITO Frameworks; ein Test prüft die Gleichheit)."""
+conejito_fw/ui_qt/rail.py (CONEJITO Framework, zur Laufzeit eingebunden)."""
 from __future__ import annotations
 
 from PySide6.QtGui import QIcon
 
-from . import rail
-from .rail import RAIL_W, SIZE  # noqa: F401 (RAIL_W: Breite der Leiste, von hier aus weitergereicht)
+from conejito_fw.ui_qt import rail
+from conejito_fw.ui_qt.rail import RAIL_W, SIZE  # noqa: F401 (RAIL_W: Breite der Leiste, von hier aus weitergereicht)
+
 from .theme import MUTED, ORANGE_HI, ORANGE_SOFT, SURFACE2
 
 RAIL_ITEM = 48  # Kantenlänge des Knopfes unter der Leiste (Deinstallieren)

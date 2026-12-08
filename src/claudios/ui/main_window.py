@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from conejito_fw.ui_qt.rail import row_height
+
 from ..i18n.strings import get_lang, set_lang, t
 from ..settings import save as save_settings
 from .activity import short_activity
@@ -35,7 +37,6 @@ from .helppage import HelpPage
 from .highlight import attach
 from .navicons import RAIL_ITEM, RAIL_W, SIZE, RailDelegate, nav_icon
 from .pages import ScanPage, SettingsPage
-from .rail import row_height
 from .results_page import ResultsPage
 from .uninstall import run_uninstall
 from .widgets import CardWindow, load_rail_logo

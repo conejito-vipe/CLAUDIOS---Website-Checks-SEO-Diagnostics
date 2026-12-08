@@ -74,7 +74,7 @@ def pyinstaller(name: str, extra: list[str], out: str) -> None:
             "--distpath", os.path.join(out, "dist"),
             "--workpath", os.path.join(out, "build"),
             "--specpath", out,
-            "--collect-submodules", "claudios", "--collect-data", "claudios"]
+            "--paths", ROOT, "--collect-submodules", "claudios", "--collect-data", "claudios"]
     for pkg in COLLECT_SUBMODULES:
         opts += ["--collect-submodules", pkg]
     for pkg in COPY_METADATA:
