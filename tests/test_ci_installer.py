@@ -21,7 +21,7 @@ def test_installer_asks_before_update_repair_or_downgrade_but_never_when_silent(
         assert f"german.{key}=" in ISS and f"english.{key}=" in ISS
     code = ISS.split("InitializeSetup", 1)[1]
     assert code.index("WizardSilent") < code.index("MsgBox")  # stilles Update (im Programm) fragt nie nach
-    assert "_internal" in ISS.split("[InstallDelete]", 1)[1].split("[", 1)[0]
+    assert "_internal" in ISS.split("\n[InstallDelete]", 1)[1].split("\n[", 1)[0]
 
 
 def test_download_with_a_wrong_checksum_aborts_the_workflow_step():
