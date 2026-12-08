@@ -150,4 +150,4 @@ def test_framework_wird_zur_laufzeit_benutzt_und_gebuendelt():
     for gone in ("ui/rail.py", "core/dashboard.py", "ui/dashboard_view.py"):
         assert not (ROOT / "src" / "claudios" / gone).exists()
     assert '"conejito_fw*"' in (ROOT / "pyproject.toml").read_text("utf-8")
-    assert '"--paths", ROOT' in (ROOT / "tools" / "ci.py").read_text("utf-8")
+    assert '"--paths", ROOT, "--paths"' in (ROOT / "tools" / "ci.py").read_text("utf-8")
