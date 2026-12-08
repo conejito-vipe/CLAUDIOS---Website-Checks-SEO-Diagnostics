@@ -27,7 +27,7 @@ where = ["src", "."]
 include = ["claudios*", "conejito_fw*"]
 
 [tool.setuptools.package-data]
-claudios = ["i18n/*.json", "components/*.json", "components/npm/*"]
+claudios = ["i18n/*.json", "components/*.json", "components/npm/*", "ui/custom.css"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

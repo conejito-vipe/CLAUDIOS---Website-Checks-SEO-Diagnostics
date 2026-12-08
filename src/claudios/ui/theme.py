@@ -1,17 +1,46 @@
-"""Farben und Stil (Entwurf B): dunkel, ein orangefarbener Akzent. Texte auf dem Akzent sind dunkel (Kontrast)."""
-BG = "#0F141A"          # Fenster
-BG_DEEP = "#0B0F14"     # Eingabefelder, Titelleiste, Codefenster
-SURFACE = "#171E26"     # Karten
-SURFACE2 = "#1E2833"    # Schaltflächen, Hover
-LINE = "#243040"        # feine Rahmen
-LINE2 = "#2F3D4F"       # Rahmen von Eingaben und Schaltflächen
-ORANGE = "#EE6A12"
-ORANGE_HI = "#FF8A3D"
-ON_ORANGE = "#1B1005"   # Text auf dem Akzent
-ORANGE_SOFT = "#2A2017"  # gewählter Eintrag der Navigation
-INK = "#E6EBF1"
-MUTED = "#9AA7B5"
-DISABLED = "#6F7C8A"
+"""Farben und Stil (Entwurf B): dunkel, ein orangefarbener Akzent. Texte auf dem Akzent sind dunkel (Kontrast).
+
+Die Farben stehen in ui/custom.css (Programmfarben, je Programm eigene Datei; das CONEJITO Framework legt sie nicht fest).
+Die Werte unten sind nur der Rückfall, falls die Datei fehlt oder ein Eintrag nicht lesbar ist."""
+import os
+import re
+
+_FALLBACK = {
+    "bg": "#0F141A", "bg-deep": "#0B0F14", "surface": "#171E26", "surface2": "#1E2833", "line": "#243040", "line2": "#2F3D4F",
+    "orange": "#EE6A12", "orange-hi": "#FF8A3D", "on-orange": "#1B1005", "orange-soft": "#2A2017",
+    "ink": "#E6EBF1", "muted": "#9AA7B5", "disabled": "#6F7C8A",
+}
+CUSTOM_CSS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "custom.css")
+
+
+def load_custom(path: str = CUSTOM_CSS) -> dict:
+    """Farben aus custom.css (--name: #rrggbb); fehlende Einträge kommen aus dem Rückfall."""
+    out = dict(_FALLBACK)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = re.sub(r"/\*.*?\*/", "", fh.read(), flags=re.S)
+    except OSError:
+        return out
+    for k, v in re.findall(r"--([a-z0-9-]+)\s*:\s*(#[0-9A-Fa-f]{6})\b", text):
+        if k in out:
+            out[k] = v.upper()
+    return out
+
+
+_C = load_custom()
+BG = _C["bg"]                # Fenster
+BG_DEEP = _C["bg-deep"]      # Eingabefelder, Titelleiste, Codefenster
+SURFACE = _C["surface"]      # Karten
+SURFACE2 = _C["surface2"]    # Schaltflächen, Hover
+LINE = _C["line"]            # feine Rahmen
+LINE2 = _C["line2"]          # Rahmen von Eingaben und Schaltflächen
+ORANGE = _C["orange"]
+ORANGE_HI = _C["orange-hi"]
+ON_ORANGE = _C["on-orange"]  # Text auf dem Akzent
+ORANGE_SOFT = _C["orange-soft"]  # gewählter Eintrag der Navigation
+INK = _C["ink"]
+MUTED = _C["muted"]
+DISABLED = _C["disabled"]
 TRACK = LINE
 
 _TEMPLATE = """

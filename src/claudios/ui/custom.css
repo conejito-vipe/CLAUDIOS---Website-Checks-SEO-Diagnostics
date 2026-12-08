@@ -1,0 +1,18 @@
+/* CLAUDIOS - Programmfarben (Entwurf B: dunkel, ein orangefarbener Akzent).
+   Hier werden die Farben des Programms festgelegt; das CONEJITO Framework bringt nur Vorgaben für Hilfe/Code-Fenster und Qt-Bausteine mit.
+   ui/theme.py liest diese Datei beim Start (Schreibweise --name: #rrggbb). Texte auf dem Akzent sind dunkel (Kontrast). */
+:root {
+  --bg: #0F141A;          /* Fenster */
+  --bg-deep: #0B0F14;     /* Eingabefelder, Titelleiste, Codefenster */
+  --surface: #171E26;     /* Karten */
+  --surface2: #1E2833;    /* Schaltflächen, Hover */
+  --line: #243040;        /* feine Rahmen */
+  --line2: #2F3D4F;       /* Rahmen von Eingaben und Schaltflächen */
+  --orange: #EE6A12;      /* Akzent */
+  --orange-hi: #FF8A3D;   /* Akzent hell (Hover, gewählt) */
+  --on-orange: #1B1005;   /* Text auf dem Akzent */
+  --orange-soft: #2A2017; /* gewählter Eintrag der Navigation */
+  --ink: #E6EBF1;         /* Text */
+  --muted: #9AA7B5;       /* Nebentext */
+  --disabled: #6F7C8A;    /* nicht verfügbar */
+}
