@@ -1,10 +1,11 @@
 """Experteneinstellungen im Scan-Bereich: Schalter für externe Dienste und Screenshots. Dieselben Schalter wie auf der Seite
 'Externe Dienste' (core/services.py, core/options.py). Alles ist standardmäßig aus; jedes Einschalten fragt nach. Vor
-jedem Scan fragt die Scan-Seite zusätzlich, wenn ein externer Dienst an ist."""
+jedem Scan fragt die Scan-Seite zusätzlich, wenn ein externer Dienst an ist.
+Die Einstellungen öffnen sich in einem eigenen Fenster mit eigenem Schließen-Knopf, damit man die Scan-Seite nicht verlässt."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QCheckBox, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
 from ..core import apikeys, options, services
 from ..i18n.strings import t
@@ -29,10 +30,13 @@ class ExpertBox(QWidget):
         super().__init__()
         self._open = open_services
         self.toggle = QPushButton()
-        self.toggle.setCheckable(True)
         self.toggle.setFlat(True)
+        self.toggle.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.dialog = QDialog(self)  # eigenes Fenster; die Scan-Seite bleibt, wie sie ist
+        self.dialog.setModal(False)
+        self.dialog.setMinimumWidth(520)
         self.body = QWidget()
-        self.body.setVisible(False)
+        self.close_btn = QPushButton()
         self.intro = _plain(QLabel())
         self.intro.setObjectName("muted")
         self.rdap, self.sb, self.psi, self.ct, self.shots = (QCheckBox(), QCheckBox(), QCheckBox(), QCheckBox(),
@@ -41,29 +45,42 @@ class ExpertBox(QWidget):
         self.hint.setObjectName("muted")
         self.keys_btn = QPushButton()
         inner = QVBoxLayout(self.body)
-        inner.setContentsMargins(12, 0, 0, 0)
+        inner.setContentsMargins(0, 0, 0, 0)
         for widget in (self.intro, self.rdap, self.sb, self.psi, self.ct, self.shots, self.hint, self.keys_btn):
             inner.addWidget(widget)
+        foot = QHBoxLayout()
+        foot.addStretch(1)
+        foot.addWidget(self.close_btn)
+        dlg = QVBoxLayout(self.dialog)
+        dlg.setContentsMargins(20, 18, 20, 16)
+        dlg.setSpacing(12)
+        dlg.addWidget(self.body)
+        dlg.addLayout(foot)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(self.toggle)
-        outer.addWidget(self.body)
-        self.toggle.toggled.connect(self._show_body)
+        self.toggle.clicked.connect(self.open_window)
+        self.close_btn.clicked.connect(self.dialog.close)
         self.keys_btn.clicked.connect(self._open_services)
         for attr, name, ask, local in SWITCHES:
             getattr(self, attr).toggled.connect(
                 lambda checked, n=name, a=ask, loc=local: self._switch(n, a, loc, checked))
 
     def _open_services(self) -> None:
+        self.dialog.close()
         if self._open is not None:
             self._open()
 
-    def _show_body(self, shown: bool) -> None:
-        self.body.setVisible(shown)
-        self._title()
+    def open_window(self) -> None:
+        self.refresh()
+        self.dialog.show()
+        self.dialog.raise_()
+        self.dialog.activateWindow()
 
     def _title(self) -> None:
-        self.toggle.setText(("▾ " if self.toggle.isChecked() else "▸ ") + t("scan.expert"))
+        self.toggle.setText("⚙ " + t("scan.expert") + " …")
+        self.dialog.setWindowTitle(t("scan.expert"))
+        self.close_btn.setText(t("card.close"))
 
     def retranslate(self) -> None:
         self._title()

@@ -2,7 +2,17 @@
 Technik-Doku mit Inhaltsverzeichnis links und Text rechts. Beide mit Hervorhebung, Technik-Doku mit Zeilenumbruch."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QTabWidget, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPlainTextEdit,
+    QPushButton,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
 from .. import __version__
 from ..i18n.strings import t
@@ -11,6 +21,8 @@ from .pages import DocPage
 
 
 class HelpPage(QWidget):
+    closeRequested = Signal()  # noqa: N815 (Qt-Name)
+
     def __init__(self) -> None:
         super().__init__()
         self.handbook = DocPage("handbook")
@@ -24,9 +36,15 @@ class HelpPage(QWidget):
         self.search = QLineEdit()
         self.search.setClearButtonEnabled(True)
         self.search.setMinimumWidth(280)
+        self.close_btn = QPushButton("✕")  # Schließen-Kreuz oben rechts wie im Hilfefenster des CONEJITO Frameworks
+        self.close_btn.setObjectName("winbtn")
+        self.close_btn.setProperty("role", "close")
+        self.close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.close_btn.clicked.connect(self.closeRequested.emit)
         head = QHBoxLayout()
         head.addWidget(self.title, 1)
         head.addWidget(self.search)
+        head.addWidget(self.close_btn)
         self.tabs = QTabWidget()
         self.tabs.addTab(self.handbook, "")
         self.tabs.addTab(self.tech, "")
@@ -52,6 +70,8 @@ class HelpPage(QWidget):
 
     def retranslate(self) -> None:
         self.title.setText(t("doc.title", version=__version__))
+        self.close_btn.setToolTip(t("card.close"))
+        self.close_btn.setAccessibleName(t("card.close"))
         self.search.setPlaceholderText(t("doc.search"))
         self.tabs.setTabText(0, t("nav.handbook"))
         self.tabs.setTabText(1, t("nav.tech"))

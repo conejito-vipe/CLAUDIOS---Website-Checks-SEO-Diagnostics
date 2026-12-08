@@ -10,7 +10,7 @@ languages = ["de", "en"]
 resources = ["i18n/errors.json", "i18n/strings.py"]
 
 [framework]
-teile = ["core", "hilfe", "ui_qt", "website", "setup", "release"]
+teile = ["core", "hilfe", "ui_qt", "dashboard", "website", "setup", "release"]
 
 [website]
 url = "https://conejito-claudios.pages.dev/"

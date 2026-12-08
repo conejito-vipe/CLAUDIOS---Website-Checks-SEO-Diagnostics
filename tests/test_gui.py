@@ -31,10 +31,10 @@ def test_main_window_builds_and_switches_language(qapp, tmp_path, monkeypatch):
         window = MainWindow({"language": "de", "allow_localhost": False})
         assert window.nav.item(0).text() == "Scan"
         assert window.nav.item(2).text() == "Hilfe"
-        assert window.footer.after.text().endswith("Zeilen Python")
+        assert window.footer.after.text().endswith("Zeilen Python-Code")
         window.set_language("en")
         assert window.nav.item(2).text() == "Help"
-        assert window.footer.after.text().endswith("lines of Python")
+        assert window.footer.after.text().endswith("lines of Python code")
         assert not window.confirm_checked() if hasattr(window, "confirm_checked") else True
         assert window.scan.confirm.isChecked() is False
     finally:

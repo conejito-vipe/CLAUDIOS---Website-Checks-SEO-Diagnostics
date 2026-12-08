@@ -79,8 +79,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "doc.active": "aktiv", "doc.code": "Code", "doc.none": "Keine Treffer.",
         "about.title": "Über CLAUDIOS",
         "about.text": "CLAUDIOS {version}\nWebsite Checks, SEO & Diagnostics\n\n"
-                      "Freeware · vibecoded with Claude (Anthropic) by conejito-vipe with love ♥\n"
-                      "{lines} Zeilen Python\n\n"
+                      "Freeware · vibecoded for humans not systems by conejito-vipe with Claude (Anthropic)\n"
+                      "{lines} Zeilen Python-Code\n\n"
                       "Keine Gewährleistung und Haftung, soweit gesetzlich zulässig.\n"
                       "Nur für eigene oder ausdrücklich freigegebene Websites. Ergebnisse sind technische "
                       "Indizien, keine Rechtsberatung.\n\nProjekt: {repo}",
@@ -92,8 +92,8 @@ TEXTS: dict[str, dict[str, str]] = {
                           "openpyxl (MIT).\nQuellen und Details: THIRD_PARTY_NOTICES.de.md und assets/ASSETS.de.md "
                           "im Repository.",
         "about.close": "Schließen",
-        "footer.before": "vibecoded with Claude (Anthropic) by conejito-vipe with love",
-        "footer.after": "· {lines} Zeilen Python",
+        "footer.before": "vibecoded for humans not systems by conejito-vipe with Claude (Anthropic)",
+        "footer.after": "· {lines} Zeilen Python-Code",
         "err.todo": "Was du tun kannst:",
         "splash.s1": "Prüfe Arbeitsordner …", "splash.s2": "Lade Fehlerkatalog …",
         "splash.s3": "Prüfe Prüfregister …", "splash.s4": "Lade Vergleichsdaten (Public Suffix List) …",
@@ -145,8 +145,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "doc.active": "active", "doc.code": "Code", "doc.none": "No matches.",
         "about.title": "About CLAUDIOS",
         "about.text": "CLAUDIOS {version}\nWebsite Checks, SEO & Diagnostics\n\n"
-                      "Freeware · vibecoded with Claude (Anthropic) by conejito-vipe with love ♥\n"
-                      "{lines} lines of Python\n\n"
+                      "Freeware · vibecoded for humans not systems by conejito-vipe with Claude (Anthropic)\n"
+                      "{lines} lines of Python code\n\n"
                       "No warranty and no liability, as far as legally permitted.\n"
                       "Only for your own or explicitly authorised websites. Results are technical "
                       "indications, not legal advice.\n\nProject: {repo}",
@@ -157,8 +157,8 @@ TEXTS: dict[str, dict[str, str]] = {
                           "dnspython (ISC), publicsuffix2 (MIT/MPL-2.0), PySide6 (LGPL-3.0), openpyxl (MIT).\n"
                           "Sources and details: THIRD_PARTY_NOTICES.md and assets/ASSETS.md in the repository.",
         "about.close": "Close",
-        "footer.before": "vibecoded with Claude (Anthropic) by conejito-vipe with love",
-        "footer.after": "· {lines} lines of Python",
+        "footer.before": "vibecoded for humans not systems by conejito-vipe with Claude (Anthropic)",
+        "footer.after": "· {lines} lines of Python code",
         "err.todo": "What you can do:",
         "splash.s1": "Checking working folder …", "splash.s2": "Loading error catalog …",
         "splash.s3": "Checking check registry …", "splash.s4": "Loading comparison data (Public Suffix List) …",
