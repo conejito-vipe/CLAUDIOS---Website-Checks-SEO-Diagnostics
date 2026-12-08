@@ -27,7 +27,7 @@ def _cfg():
 def _parts():
     import json
     with open(os.path.join(ROOT, "framework.lock"), encoding="utf-8") as fh:
-        return json.load(fh).get("teile") or ["core", "hilfe", "nutzer", "ui_qt", "ui_web", "website", "setup", "release"]
+        return json.load(fh).get("teile") or ["core", "hilfe", "lizenz", "nutzer", "ui_qt", "ui_web", "website", "setup", "release"]
 
 
 def _package_dir(cfg):
