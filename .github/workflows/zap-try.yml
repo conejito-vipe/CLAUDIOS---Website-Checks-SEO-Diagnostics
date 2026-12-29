@@ -75,3 +75,44 @@ jobs:
           echo "::notice title=Funde::$A"
           kill $ZPID
           exit 0
+  live:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880  # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Livetest
+        run: |
+          D=$GITHUB_WORKSPACE/src/claudios/components
+          mkdir lt && cd lt
+          python -c "
+          import json,hashlib,urllib.request,zipfile
+          c=[x for x in json.load(open(r'../src/claudios/components/components.lock.json',encoding='utf-8'))['components'] if x['name']=='zap'][0]
+          b=urllib.request.urlopen(c['url']).read(); assert hashlib.sha256(b).hexdigest()==c['sha256']; open('zap.zip','wb').write(b); zipfile.ZipFile('zap.zip').extractall('zap')"
+          cp $D/npm/pw-package.json package.json; cp $D/npm/pw-package-lock.json package-lock.json
+          npm ci --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright/cli.js install --with-deps chromium firefox webkit > inst.txt 2>&1 || tail -20 inst.txt
+          JAR=$(find zap -name 'zap-[0-9]*.jar' | head -n 1)
+          python ../livetest/live.py . "$(python -c "import os,sys;print(os.path.abspath(sys.argv[1]))" "$JAR")"

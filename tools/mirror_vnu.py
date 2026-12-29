@@ -97,7 +97,7 @@ def main() -> int:
                      "validator/validator, damit die Prüfsumme in der Sperrdatei dauerhaft stimmt. Geprüft gegen die "
                      "SHA1-Liste des Betreibers, die GPG-Signatur wurde nicht geprüft.")
             result = run(["gh", "release", "create", tag, str(path), "--repo", repo, "--title", f"vnu {version}",
-                          "--notes", notes, "--latest=false"])  # "latest" gehört dem Programm: dort sucht der Updater
+                          "--notes", notes, "--latest=false", "--draft"])  # "latest" gehört dem Programm: dort sucht der Updater
             if result.returncode != 0:
                 note("error", "vnu spiegeln", f"Release nicht erstellt: {result.stderr[-300:]}")
                 return 1
