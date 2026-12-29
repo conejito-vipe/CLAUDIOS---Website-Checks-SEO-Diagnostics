@@ -10,6 +10,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 - **Google-Anmeldung:** Eine fremde Anfrage mit falschem state bricht die Anmeldung nicht mehr ab; Abmelden widerruft den Zugriff auch bei Google.
 - **Werkzeuge:** Die Ausgabe externer Werkzeuge bleibt nur bis zum Limit im Speicher.
 - **Build und Workflows:** Pakete im Programm-Build und in Workflows mit Schreibrecht haben feste Versionen mit SHA256 (`tools/requirements`); Workflows behalten das Zugriffstoken nach dem Checkout nicht mehr.
+- **Repository:** Das Spiegeln von vnu markiert sein Release nicht mehr als neuestes (dort sucht der Updater); der Website-Workflow behält Zeilenenden; das deutsche Fehlerformular ist wieder gültig.
 
 ## 1.1.1
 

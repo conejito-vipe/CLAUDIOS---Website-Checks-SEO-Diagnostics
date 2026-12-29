@@ -101,3 +101,14 @@ def test_the_build_lock_covers_the_program():
     assert len(wanted) >= 7 and {name.lower() for name in wanted} | {"pyinstaller"} <= pinned
     text = (ROOT / "tools" / "ci.py").read_text("utf-8")
     assert text.index("    install_locked()\n") < text.index('"PyInstaller", *opts')
+
+
+def test_mirroring_vnu_never_becomes_the_latest_release():
+    """Der Updater fragt releases/latest ab: dort darf nur das Programm stehen."""
+    assert '"--latest=false"' in (ROOT / "tools" / "mirror_vnu.py").read_text("utf-8")
+
+
+def test_github_forms_and_workflows_are_valid_yaml():
+    yaml = pytest.importorskip("yaml")
+    for path in (ROOT / ".github").rglob("*.yml"):
+        assert isinstance(yaml.safe_load(path.read_text("utf-8")), dict), path.name

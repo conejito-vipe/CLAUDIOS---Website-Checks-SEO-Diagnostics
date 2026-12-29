@@ -133,10 +133,11 @@ def sha(entry: dict) -> str:
 
 
 def patch_text(path: Path, pattern: str, replacement: str) -> bool:
-    text = path.read_text("utf-8")
+    with path.open(encoding="utf-8", newline="") as handle:  # newline="": die Zeilenenden der Datei bleiben, wie sie sind
+        text = handle.read()
     new = re.sub(pattern, replacement, text)
     if new != text:
-        path.write_text(new, "utf-8")
+        path.write_text(new, "utf-8", newline="")
         return True
     return False
 

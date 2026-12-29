@@ -10,6 +10,7 @@ Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 - **Google sign-in:** a foreign request with a wrong state no longer aborts the sign-in; signing out also revokes the access at Google.
 - **Tools:** the output of external tools is kept in memory only up to the limit.
 - **Build and workflows:** packages in the program build and in workflows with write access have fixed versions with SHA256 (`tools/requirements`); workflows no longer keep the access token after checkout.
+- **Repository:** mirroring vnu no longer marks its release as the latest one (the updater looks there); the website workflow keeps line endings; the German bug report form is valid again.
 
 ## 1.1.1
 
