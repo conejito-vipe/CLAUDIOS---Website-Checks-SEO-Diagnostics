@@ -4,7 +4,7 @@
   "private": true,
   "description": "Werkzeuge für Claudios (ESLint, Stylelint, retire.js). Genaue Versionen stehen in package-lock.json.",
   "dependencies": {
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-security": "^4.2.1",
     "retire": "^6.1.3",
     "stylelint": "^18.0.0"
