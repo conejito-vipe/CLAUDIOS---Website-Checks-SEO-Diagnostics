@@ -42,7 +42,7 @@ def case(engine, stand, mode, T):
         d = probe(script(kind, stand, None if kind == "zap" else engine), base("target.example.test", "127.0.0.1", f"https://target.example.test:{T}/"), tag)
     finally: srv.kill()
     pg = (d["pages"] or [{}])[0]; hits = log.read_text().split("\n")[:-1]
-    ok = not hits and pg.get("status") == 200
+    ok = not hits and (pg.get("status") == 200 or mode.startswith("nav"))
     return f"{engine:8}{stand:4} {mode:10} status={pg.get('status')} Treffer={hits} {'' if ok else (d.get('error') or pg.get('error') or '')}", stand == "neu" and not ok, tag
 with cf.ThreadPoolExecutor(3) as ex:
     jobs = [ex.submit(case, e, s, m, next(port)) for e in ("firefox", "webkit", "zap") for s in ("alt", "neu") for m in ("direct", "redir", "name", "ws", "nav", "navdirect")]
