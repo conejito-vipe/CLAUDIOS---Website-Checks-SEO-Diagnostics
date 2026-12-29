@@ -2,7 +2,7 @@
 
 Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## Unreleased
+## 1.1.2
 
 - **Security (interface):** tooltips in the results list show text from checked pages literally; before, Qt could interpret it as HTML and load images.
 - **Security (browser checks):** every browser connection now runs through a local filter that also checks redirects and WebSockets and connects only to verified public addresses, in Firefox and WebKit too (WebKit on macOS with its own path, because macOS bypasses the proxy there). A failed name lookup now blocks the request.
