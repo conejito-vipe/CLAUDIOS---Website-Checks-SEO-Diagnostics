@@ -242,7 +242,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var Dir: String;
 begin
   if CurUninstallStep <> usPostUninstall then Exit;
-  if {#KeepAuditLog} then RemoveLogsExceptAudit(ExpandConstant('{localappdata}\{#AppShortName}\logs'));
+  if {#KeepAuditLog} = 1 then RemoveLogsExceptAudit(ExpandConstant('{localappdata}\{#AppShortName}\logs'));
   Dir := ExpandConstant('{#PersonalDir}');
   if not DirExists(Dir) then Exit;
   if UninstallSilent then Exit;                    { still (auch aus dem Programm heraus): persönliche Daten bleiben, das Programm hat selbst gefragt }
