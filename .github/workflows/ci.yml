@@ -1,6 +1,6 @@
 name: CI
 # Läuft bei jedem Push auf main, bei Pull Requests und auf Knopfdruck (Actions > CI > Run workflow).
-# Linux, Windows und macOS: das Programm gibt es für Windows und macOS, die Tests laufen mit Qt ohne Bildschirm.
+# Linux und Windows, die Tests laufen mit Qt ohne Bildschirm. Den Mac prüft nur der Release-Bau (release.yml: Mac-Programm mit Selbsttest).
 on:
   push:
     branches: [main]
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     env:
       QT_QPA_PLATFORM: offscreen

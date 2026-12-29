@@ -62,4 +62,3 @@ def test_release_builds_a_signed_mac_app_tests_it_and_publishes_it_with_a_checks
     assert "runs-on: macos-latest" in text and "codesign --force --deep --sign -" in text
     assert '/Contents/MacOS/${APP}" --selftest' in text and "_Mac.zip" in text
     assert "needs: [package, windows, mac]" in text and "download-artifact" in text
-    assert "macos-latest" in (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")
