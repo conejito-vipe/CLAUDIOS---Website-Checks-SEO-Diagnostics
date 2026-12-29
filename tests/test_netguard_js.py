@@ -127,3 +127,10 @@ echo.listen(0, "127.0.0.1", async () => {
     result = json.loads(run_node(code, tmp_path))
     assert result["out"] == ["HTTP/1.1 403 Forbidden"] * 6 + ["HTTP/1.1 200 Connection Established", ""]
     assert result["seen"] == ["hallo", "CONNECT pinned.example.com:443 HTTP/1.1"]
+
+
+def test_webkit_on_macos_never_connects_by_itself():
+    """macOS schickt WebKit-Verbindungen zu 127.0.0.1 am Proxy vorbei (Livetest): dort holt Playwright die Anfragen."""
+    text = (NPM / "engine_probe.js").read_text("utf-8")
+    assert 'name === "webkit" && process.platform === "darwin"' in text and "fetchOutside(name)" in text
+    assert text.index("route.fetch(") < text.index("return route.continue()") and "context.routeWebSocket(" in text

@@ -2,8 +2,8 @@
 // Engine-Probe für Claudios: lädt wenige Seiten in Firefox und WebKit (Playwright) und schreibt ein JSON-Ergebnis.
 // Aufruf: node engine_probe.js eingabe.json ausgabe.json
 // Sicherheitsregeln wie in browser_probe.js: Zertifikatsfehler werden nie ignoriert, Service Worker sind blockiert,
-// Anfragen über unverschlüsseltes HTTP und an lokale Namen oder IP-Adressen werden abgebrochen. Anders als bei Chromium
-// lässt sich der Zielhost hier NICHT an die geprüfte IP festlegen: Claudios prüft die Auflösung vor und nach dem Lauf.
+// Anfragen über unverschlüsseltes HTTP und an lokale Namen oder IP-Adressen werden abgebrochen. Alle
+// Verbindungen laufen durch den Schutz-Proxy (startGuard); auf macOS braucht WebKit dafür einen Umweg (fetchOutside).
 const fs = require("fs");
 const { firefox, webkit } = require("playwright");
 
@@ -123,7 +123,11 @@ function userAgent(name, version) {
   return base + " " + input.ua_suffix;
 }
 
-async function checkPage(browser, url, ua) {
+// macOS schickt Verbindungen von WebKit zu 127.0.0.1 und localhost immer am Proxy vorbei. Dort holt deshalb Playwright (Node) jede Anfrage
+// samt Weiterleitungen über den Schutz-Proxy, und WebSockets werden vor dem Verbinden geprüft (außer in Web Workern).
+const fetchOutside = (name) => name === "webkit" && process.platform === "darwin";
+
+async function checkPage(browser, url, ua, outside) {
   const rec = {
     url, status: null, error: null, title: "", console_errors: 0, console_first: "", page_errors: [],
     failed: [], bad_status: [], third_party: {}, insecure_blocked: [], overflow: {},
@@ -131,7 +135,14 @@ async function checkPage(browser, url, ua) {
   const context = await browser.newContext({
     userAgent: ua, viewport: { width: 1280, height: 800 }, serviceWorkers: "block", acceptDownloads: false,
   });
+  let offsite = false;
   try {
+    if (outside) {
+      await context.routeWebSocket(/.*/, async (ws) => {
+        const u = new URL(ws.url());
+        if (u.protocol !== "wss:" || await blockedHost(u.hostname.toLowerCase())) { ws.close().catch(() => {}); } else { ws.connectToServer(); }
+      });
+    }
     await context.route("**/*", async (route) => {
       let u;
       try { u = new URL(route.request().url()); } catch (e) { return route.abort(); }
@@ -141,6 +152,19 @@ async function checkPage(browser, url, ua) {
         return route.abort();
       }
       if (u.protocol === "https:" && await blockedHost(host)) { return route.abort(); }
+      if (outside && u.protocol === "https:") {
+        try {
+          const response = await route.fetch({ timeout: 30000 });
+          const request = route.request();
+          const last = new URL(response.url()).hostname.toLowerCase();
+          if (last !== host && await blockedHost(last)) { return await route.abort(); }  // sonst stünde das 403 des Schutz-Proxys im Bericht
+          if (request.isNavigationRequest() && !request.frame().parentFrame() && !sameSite(last)) {
+            offsite = true;
+            return await route.abort();
+          }
+          return await route.fulfill({ response });
+        } catch (e) { return route.abort().catch(() => {}); }
+      }
       return route.continue();
     });
     const page = await context.newPage();
@@ -178,7 +202,7 @@ async function checkPage(browser, url, ua) {
         () => document.documentElement.scrollWidth > window.innerWidth + 1);
     }
   } catch (e) {
-    rec.error = message(e);
+    rec.error = offsite ? "offsite_redirect" : message(e);
   } finally {
     await context.close().catch(() => {});
   }
@@ -199,7 +223,7 @@ async function checkPage(browser, url, ua) {
       rec.version = browser.version();
       const ua = userAgent(name, rec.version);
       for (const url of input.urls) {
-        rec.pages.push(await checkPage(browser, url, ua));
+        rec.pages.push(await checkPage(browser, url, ua, fetchOutside(name)));
         await sleep(700);
       }
     } catch (e) {

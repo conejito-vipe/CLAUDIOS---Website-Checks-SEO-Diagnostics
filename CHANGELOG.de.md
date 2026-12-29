@@ -5,7 +5,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 ## Unveröffentlicht
 
 - **Sicherheit (Oberfläche):** Tooltips in der Ergebnisliste zeigen Text geprüfter Seiten wörtlich; vorher konnte Qt ihn als HTML deuten und Bilder laden.
-- **Sicherheit (Browserprüfungen):** Jede Verbindung der Browser läuft jetzt durch einen lokalen Filter, der auch Weiterleitungen und WebSockets prüft und nur geprüfte öffentliche Adressen verbindet, auch in Firefox und WebKit. Scheitert die Namensauflösung, wird die Anfrage gesperrt.
+- **Sicherheit (Browserprüfungen):** Jede Verbindung der Browser läuft jetzt durch einen lokalen Filter, der auch Weiterleitungen und WebSockets prüft und nur geprüfte öffentliche Adressen verbindet, auch in Firefox und WebKit (WebKit auf macOS mit eigenem Weg, weil macOS den Proxy dort umgeht). Scheitert die Namensauflösung, wird die Anfrage gesperrt.
 - **Sicherheit (Schwärzung):** Auch zusammengesetzte Namen wie `access_token`, `DB_PASSWORD` oder `PHPSESSID` werden geschwärzt.
 - **Google-Anmeldung:** Eine fremde Anfrage mit falschem state bricht die Anmeldung nicht mehr ab; Abmelden widerruft den Zugriff auch bei Google.
 - **Werkzeuge:** Die Ausgabe externer Werkzeuge bleibt nur bis zum Limit im Speicher.
