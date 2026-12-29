@@ -35,3 +35,11 @@ def pytest_unconfigure(config):
         sys.stdout.flush()
         sys.stderr.flush()
         os._exit(exitstatus)
+
+
+@pytest.fixture(autouse=True)
+def _no_revoke_at_google(monkeypatch):
+    """Abmelden widerruft das Token im Hintergrund bei Google: in den Tests nie ins Netz."""
+    from claudios.gsc import oauth
+
+    monkeypatch.setattr(oauth, "revoke", lambda token, http=None, real=oauth.revoke: real(token, http) if http else True)

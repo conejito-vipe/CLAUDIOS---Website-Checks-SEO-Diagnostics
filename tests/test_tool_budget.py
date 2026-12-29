@@ -1,7 +1,6 @@
 import dataclasses
 from importlib.util import find_spec
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -122,7 +121,7 @@ def _fake_run(clock, timeouts, seconds=12.0):
     def run(command, **kwargs):
         timeouts.append(kwargs["timeout"])
         clock.now += seconds
-        return SimpleNamespace(returncode=0, stdout=b"", stderr=b"")
+        return 0, b"", b""
 
     return run
 
@@ -131,7 +130,7 @@ def test_run_tool_caps_the_timeout_and_counts_the_time(monkeypatch, tmp_path):
     limits(monkeypatch, tool_total_seconds=50.0, tool_min_run_seconds=10.0, tool_min_pause_seconds=0.0)
     clock, timeouts = Clock(), []
     monkeypatch.setattr(toolrunner, "ensure_in_tools", lambda *args, **kwargs: None)
-    monkeypatch.setattr(toolrunner.subprocess, "run", _fake_run(clock, timeouts))
+    monkeypatch.setattr(toolrunner, "_execute", _fake_run(clock, timeouts))
     budget = make(clock)
     with scan_budget(budget):
         toolrunner.run_tool(["node", "zap_probe.js"], cwd=tmp_path, timeout=120.0)
@@ -143,7 +142,7 @@ def test_run_tool_refuses_without_budget_and_never_starts_the_program(monkeypatc
     limits(monkeypatch, tool_total_seconds=20.0, tool_min_run_seconds=30.0)
     clock, timeouts = Clock(), []
     monkeypatch.setattr(toolrunner, "ensure_in_tools", lambda *args, **kwargs: None)
-    monkeypatch.setattr(toolrunner.subprocess, "run", _fake_run(clock, timeouts))
+    monkeypatch.setattr(toolrunner, "_execute", _fake_run(clock, timeouts))
     with scan_budget(make(clock)), pytest.raises(ClaudiosError) as error:
         toolrunner.run_tool(["python", "-m", "sslyze", "example.com:443"], cwd=tmp_path)
     assert error.value.code == E.TOOL_FAILED and timeouts == []
@@ -152,7 +151,7 @@ def test_run_tool_refuses_without_budget_and_never_starts_the_program(monkeypatc
 def test_run_tool_is_unchanged_outside_a_scan(monkeypatch, tmp_path):
     clock, timeouts = Clock(), []
     monkeypatch.setattr(toolrunner, "ensure_in_tools", lambda *args, **kwargs: None)
-    monkeypatch.setattr(toolrunner.subprocess, "run", _fake_run(clock, timeouts))
+    monkeypatch.setattr(toolrunner, "_execute", _fake_run(clock, timeouts))
     toolrunner.run_tool(["node", "zap_probe.js"], cwd=tmp_path, timeout=120.0)
     toolrunner.run_tool(["node", "x.js"], cwd=tmp_path)
     assert timeouts == [120.0, LIMITS.tool_timeout_seconds]

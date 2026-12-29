@@ -48,7 +48,7 @@ from .dialogs import error_info, show_error
 from .expert_box import ExpertBox
 from .explainpanel import ExplainPanel
 from .levelinfo import KEYS as LEVEL_KEYS, level_info
-from .linktext import LinkText
+from .linktext import LinkText, plain_tooltip
 from .scanprogress import PhaseClock, format_duration, overall_percent
 from .scorecards import CategoryRow, ScoreRing, style_severity
 from .urlinput import clean_input
@@ -484,7 +484,7 @@ class ResultsPage(QWidget):
             cells = (t(f"sev.{group['severity']}"), group["check_id"], n(group["count"]), group["msg_" + lang])
             for col, value in enumerate(cells):
                 item = QTableWidgetItem(value)
-                item.setToolTip("\n".join([group["evidence"], *group["example_urls"]]))
+                item.setToolTip(plain_tooltip("\n".join([group["evidence"], *group["example_urls"]])))
                 if col == 0:
                     style_severity(item, group["severity"])
                 self.table.setItem(row, col, item)
@@ -573,7 +573,7 @@ class DocPage(QWidget):
             match = HEADING.match(block.text())
             if match:
                 item = QListWidgetItem(f"{match.group(1)}  {match.group(2)}")
-                item.setToolTip(f"{match.group(1)}  {match.group(2)}")
+                item.setToolTip(plain_tooltip(f"{match.group(1)}  {match.group(2)}"))
                 item.setData(Qt.ItemDataRole.UserRole, block.position())
                 self.toc.addItem(item)
             block = block.next()

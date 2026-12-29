@@ -32,8 +32,8 @@ Stand: nach den Paketen 6f bis 6n. Das Dokument beschreibt, was CLAUDIOS schütz
 
 ## Restrisiken
 
-- **Fremd-Hosts werden erkannt, nicht verhindert.** Chromium, Firefox, WebKit und ZAP lösen die Namen von Fremd-Hosts selbst auf. Zeigt ein Name auf eine nicht öffentliche Adresse, ist der Zugriff schon geschehen. CLAUDIOS löst jeden beobachteten Host danach erneut per DoH auf, verwirft seine Daten und meldet ihn (`BRW-FRN-001`).
-- **Im ZAP-Lauf und im Firefox/WebKit-Lauf ist der Zielhost nicht an die geprüfte IP gebunden** (bei Chromium schon). Dort wird die Auflösung nur vor und nach dem Lauf geprüft (`core/rebind.py`).
+- **ZAP löst Fremd-Namen selbst auf.** Verbindungen der Browser laufen durch einen lokalen Filter (`startGuard` in den Browser-Skripten), der nur mit der gerade geprüften öffentlichen Adresse verbindet, auch nach Weiterleitungen und bei WebSockets. Im ZAP-Lauf prüft der Filter den Namen nur, bevor er die Verbindung an ZAP übergibt; ZAP löst ihn erneut auf. Wechselt ein Name dazwischen, wird das erst danach erkannt (`BRW-FRN-001`), nicht verhindert.
+- **Im ZAP-Lauf und im Firefox/WebKit-Lauf ist der Zielhost nicht an die vom Gatekeeper geprüfte IP gebunden** (bei Chromium schon). Firefox und WebKit erreichen durch den Filter trotzdem nur öffentliche Adressen; zusätzlich wird die Auflösung vor und nach dem Lauf geprüft (`core/rebind.py`).
 - **Browser, ZAP und sslyze verbinden direkt** und kennen die Drosselung des Gatekeepers nicht. Je Scan gelten ein Gesamtzeitbudget (1.800 s), eine Mindestpause (15 s) und eine Höchstzahl an Läufen. Die Laufzeit des ZAP-Daemons selbst zählt nicht mit, nur das Browser-Skript durch ZAP.
 - **Der Kontrollwert des Scan-Protokolls ist Reibung, kein Schutz.** Wer Protokoll und Kontrollwert löscht, sieht aus wie eine Neuinstallation. Das Schreiben des Kontrollwerts in den Windows-Anmeldeinformationsspeicher ist auf echten Rechnern noch nicht geprüft.
 - **Der Beleg für Stufe 2 liegt im Arbeitsspeicher.** Wer den Quellcode ändert, kann ihn fälschen.

@@ -3,6 +3,8 @@ Property-Liste und die Prüfung für Stufe 2. Die Berechtigung wird vor JEDEM Sc
 from __future__ import annotations
 
 import json
+import logging
+import threading
 import time
 
 import httpx
@@ -13,9 +15,16 @@ from ..core.proof import issue, property_covers
 from . import api, oauth
 from .credstore import get_store
 
+log = logging.getLogger("claudios")
+
 CLIENT_KEY = "Claudios/google-client"
 REFRESH_KEY = "Claudios/google-refresh"
 OK_LEVELS = ("siteOwner", "siteFullUser")
+
+
+def _revoke(token: str) -> None:
+    if not oauth.revoke(token):
+        log.info("google token could not be revoked, only deleted locally")
 
 
 def match_property(sites: list[dict], host: str) -> str | None:
@@ -80,8 +89,11 @@ class Session:
             self.store.delete(REFRESH_KEY)
 
     def sign_out(self) -> None:
+        token = self.refresh_token or self.access
         self.access, self.refresh_token, self.expires = None, None, 0.0
         self.sites, self.level2, self.last_verified, self.remember = [], False, None, False
+        if token:  # im Hintergrund: ohne Netz soll das Abmelden nicht hängen
+            threading.Thread(target=_revoke, args=(token,), name="google-revoke", daemon=True).start()
         self.store.delete(REFRESH_KEY)  # schlägt das Löschen fehl, ist der Speicher im Programm trotzdem schon leer
 
     def access_token(self, http: httpx.Client | None = None) -> str:

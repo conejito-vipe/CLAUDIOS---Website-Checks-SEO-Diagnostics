@@ -13,10 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
-      - run: pip install httpx
+      - run: pip install --require-hashes -r tools/requirements/httpx.txt
       - id: lock
         continue-on-error: true
         env:
@@ -35,7 +37,10 @@ jobs:
           done
           tail -n 5 /tmp/lock.txt
       - name: Ergebnis hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/claudios/components/components.lock.json

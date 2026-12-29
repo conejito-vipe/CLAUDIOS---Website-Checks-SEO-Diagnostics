@@ -8,13 +8,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
       - name: Liste erzeugen (neuere cryptography erzwingen, nur mit bestandenem sslyze-Test)
         run: |
           set +e
-          pip install uv
+          pip install --require-hashes -r tools/requirements/uv.txt || exit 1
           echo "sslyze>=6,<7" > /tmp/req.in
           echo "cryptography>=48.0.1" > /tmp/override.txt
           IP=$(getent ahostsv4 example.com | awk '{print $1}' | head -n 1)
@@ -54,7 +56,10 @@ jobs:
           PY
           exit 0
       - name: Liste hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/claudios/components/pip-sslyze.json

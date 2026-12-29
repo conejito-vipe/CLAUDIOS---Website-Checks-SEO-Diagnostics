@@ -1,0 +1,2 @@
+# Alles, was ins gebaute Programm kommt (pyproject.toml mit gui) und PyInstaller
+pyinstaller>=6.10

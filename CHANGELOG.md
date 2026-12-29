@@ -2,6 +2,15 @@
 
 Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+- **Security (interface):** tooltips in the results list show text from checked pages literally; before, Qt could interpret it as HTML and load images.
+- **Security (browser checks):** every browser connection now runs through a local filter that also checks redirects and WebSockets and connects only to verified public addresses, in Firefox and WebKit too. A failed name lookup now blocks the request.
+- **Security (redaction):** compound names such as `access_token`, `DB_PASSWORD` or `PHPSESSID` are redacted as well.
+- **Google sign-in:** a foreign request with a wrong state no longer aborts the sign-in; signing out also revokes the access at Google.
+- **Tools:** the output of external tools is kept in memory only up to the limit.
+- **Build and workflows:** packages in the program build and in workflows with write access have fixed versions with SHA256 (`tools/requirements`); workflows no longer keep the access token after checkout.
+
 ## 1.1.1
 
 - **Footer:** shows the number of Python lines again; the build writes `build_info.json`, before the program showed 0.

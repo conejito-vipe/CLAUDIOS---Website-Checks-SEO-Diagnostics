@@ -19,6 +19,7 @@ DOH_BOOTSTRAP = "9.9.9.9"
 _LABEL = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
 _LOCAL_SUFFIXES = (".local", ".localhost", ".internal", ".lan", ".home.arpa")
 _NAT64 = ipaddress.ip_network("64:ff9b::/96")
+_GLOBAL_V6 = ipaddress.ip_network("2000::/3")
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,8 @@ def ip_allowed(ip: str, allow_loopback: bool = False) -> bool:
                 return ip_allowed(str(inner), allow_loopback)
     if addr.is_loopback:
         return allow_loopback
+    if addr.version == 6 and addr not in _GLOBAL_V6:  # veraltete Bereiche wie fec0::/10 gelten in Python als öffentlich
+        return False
     return addr.is_global and not addr.is_multicast
 
 

@@ -21,8 +21,8 @@ Dieses Dokument beschreibt, wie CLAUDIOS verhindert, dass es gegen fremde Websit
 ## Grenzen (Restrisiken)
 
 - **Beleg und Kontrollwert sind Reibung, kein Schutz vor einem Entwickler.** Wer den Quellcode ändert oder Protokoll und Kontrollwert löscht, umgeht sie. Eine Neuinstallation sieht genauso aus.
-- **Fremd-Hosts werden erkannt, nicht verhindert.** Chromium, Firefox, WebKit und ZAP lösen ihre Namen selbst auf. Ein Wechsel mitten im Lauf wird nur danach erkannt; der Zugriff ist dann schon geschehen.
-- **Im ZAP-Lauf und im Firefox/WebKit-Lauf ist der Zielhost nicht an die geprüfte IP gebunden.** Dort gilt nur die Prüfung vor und nach dem Lauf.
+- **ZAP löst Fremd-Namen selbst auf.** Verbindungen der Browser laufen durch einen lokalen Filter (`startGuard` in den Browser-Skripten), der nur mit der gerade geprüften öffentlichen Adresse verbindet, auch nach Weiterleitungen und bei WebSockets. Im ZAP-Lauf prüft der Filter den Namen nur, bevor er die Verbindung an ZAP übergibt; ZAP löst ihn erneut auf. Wechselt ein Name dazwischen, wird das erst danach erkannt (`BRW-FRN-001`), nicht verhindert.
+- **Im ZAP-Lauf und im Firefox/WebKit-Lauf ist der Zielhost nicht an die vom Gatekeeper geprüfte IP gebunden** (bei Chromium schon). Firefox und WebKit erreichen durch den Filter trotzdem nur öffentliche Adressen; zusätzlich wird die Auflösung vor und nach dem Lauf geprüft (`core/rebind.py`).
 - **Das Budget erfasst nicht den ZAP-Daemon selbst**, nur das Browser-Skript durch ZAP.
 - **Ein abgelehnter Werkzeuglauf zeigt sich als `skipped:tool_failed`.** Der Grund (`budget`) steht nur im Log.
 - **Ungeprüft unter Windows:** das Schreiben des Kontrollwerts in den Anmeldeinformationsspeicher. Die ZAP-Schnittstelle `core/view/hosts` ist unter Linux bestätigt.

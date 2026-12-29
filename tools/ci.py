@@ -18,6 +18,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = "CLAUDIOS"
 PY = sys.executable
+BUILD_LOCK = os.path.join(ROOT, "tools", "requirements", "build.txt")
 LICENSE_FILES = ["LICENSE", "LICENSE.de.txt", "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_NOTICES.de.md"]
 COLLECT_SUBMODULES = ["httpx", "httpcore", "h2", "hpack", "hyperframe", "dns", "anyio", "h11", "idna", "sniffio", "certifi"]
 COPY_METADATA = ["httpx", "httpcore", "h2", "dnspython"]
@@ -69,6 +70,11 @@ def package(folder: str) -> None:
     print("Paket:", zip_path)
 
 
+def install_locked() -> None:
+    """Ersetzt die frei aufgelösten Pakete durch die gesperrten Versionen mit Prüfsumme: nur diese kommen ins Programm."""
+    subprocess.run([PY, "-m", "pip", "install", "--require-hashes", "--only-binary=:all:", "-r", BUILD_LOCK], cwd=ROOT, check=True)
+
+
 def pyinstaller(name: str, extra: list[str], out: str) -> None:
     opts = ["--noconfirm", "--name", name,
             "--distpath", os.path.join(out, "dist"),
@@ -83,6 +89,7 @@ def pyinstaller(name: str, extra: list[str], out: str) -> None:
     opts += ["--collect-data", "certifi", "--hidden-import", "dns.query",
              "--add-data", "%s%sclaudios/assets" % (os.path.join(ROOT, "assets"), os.pathsep)]
     opts += extra + [os.path.join(ROOT, "installer", "launcher.py")]
+    install_locked()
     # Zeilenzahl für die Fußzeile: im Build gibt es keine .py-Dateien mehr, dort liest buildinfo.python_lines() build_info.json
     subprocess.run([PY, os.path.join(ROOT, "tools", "count_loc.py")], cwd=ROOT, check=True)
     subprocess.run([PY, "-m", "PyInstaller", *opts], cwd=ROOT, check=True)

@@ -2,6 +2,7 @@
 sie im Browser. Es werden nur Adressen mit https geöffnet."""
 from __future__ import annotations
 
+import html
 import re
 
 from PySide6.QtCore import Qt, QUrl
@@ -10,6 +11,11 @@ from PySide6.QtWidgets import QPlainTextEdit, QTextEdit
 
 URL = re.compile(r"""https://[^\s<>"')\]]+""")
 TRAIL = ".,;:!?)"
+
+
+def plain_tooltip(text: str) -> str:
+    """Tooltip-Text, den Qt nie als HTML deutet: Text geprüfter Seiten könnte sonst Bilder von beliebigen Pfaden laden."""
+    return f"<p style='white-space:pre-wrap'>{html.escape(text)}</p>"
 
 
 def url_spans(text: str) -> list[tuple[int, int]]:

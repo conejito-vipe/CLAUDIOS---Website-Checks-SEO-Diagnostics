@@ -32,8 +32,8 @@ Status: after packages 6f to 6n. This document describes what CLAUDIOS protects,
 
 ## Residual risks
 
-- **Third-party hosts are detected, not prevented.** Chromium, Firefox, WebKit and ZAP resolve the names of third-party hosts themselves. If a name points to a non-public address the access has already happened. CLAUDIOS resolves every observed host again via DoH afterwards, discards its data and reports it (`BRW-FRN-001`).
-- **The target host is not pinned to the verified IP in the ZAP run and in the Firefox/WebKit run** (Chromium is pinned). There the resolution is only checked before and after the run (`core/rebind.py`).
+- **ZAP resolves third-party names itself.** Browser connections run through a local filter (`startGuard` in the browser scripts) that connects only to the public address it has just checked, also after redirects and for WebSockets. In the ZAP run the filter only checks the name before it hands the connection to ZAP, which resolves it again: a name that changes in between is detected afterwards (`BRW-FRN-001`), not prevented.
+- **The target host is not pinned to the IP verified by the gatekeeper in the ZAP run and in the Firefox/WebKit run** (Chromium is pinned). Firefox and WebKit still reach only public addresses, checked by the filter; in addition the resolution is checked before and after the run (`core/rebind.py`).
 - **Browser, ZAP and sslyze connect directly** and do not know the throttling of the gatekeeper. A total time budget (1,800 s), a minimum pause (15 s) and a maximum number of runs apply per scan. The runtime of the ZAP daemon itself is not counted, only the browser script through ZAP.
 - **The control value of the scan log is friction, not protection.** Whoever deletes log and control value looks like a fresh installation. Writing the control value to the Windows Credential Manager is not yet verified on real machines.
 - **The level-2 proof lives in memory.** Whoever changes the source code can forge it.

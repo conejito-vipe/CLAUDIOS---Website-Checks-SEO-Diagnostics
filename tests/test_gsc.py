@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import secrets
+import socket
 import sys
 import threading
 import time
@@ -86,12 +87,61 @@ def test_sign_in_exchanges_the_code_with_pkce_and_hides_tokens():
     assert "TOKEN-VALUE" not in repr(tokens) and "S3CR3T" not in repr(CLIENT)
 
 
-@pytest.mark.parametrize("query", ["code=X&state=WRONG", "error=access_denied&state={state}"])
-def test_sign_in_rejects_a_wrong_state_and_a_denial(query):
+@pytest.mark.parametrize("query", ["error=access_denied&state={state}"])
+def test_sign_in_rejects_a_denial(query):
     calls: list = []
     with pytest.raises(ClaudiosError) as e:
         oauth.sign_in(CLIENT, fake_browser(query), http=token_client(calls), wait=10)
     assert e.value.code == E.GOOGLE_AUTH and calls == []
+
+
+def test_a_foreign_answer_or_an_idle_connection_does_not_stop_the_sign_in():
+    calls, codes, idle = [], [], []
+
+    def open_browser(url):
+        query = parse_qs(urlsplit(url).query)
+        redirect, state = query["redirect_uri"][0], query["state"][0]
+
+        def go():
+            idle.append(socket.create_connection(("127.0.0.1", urlsplit(redirect).port)))  # sendet nie etwas
+            with httpx.Client(trust_env=False, timeout=5) as client:
+                for answer in ("code=X&state=WRONG", "error=x&state=%C3%A4", "code=X", f"code=RIGHT&state={state}"):
+                    codes.append(client.get(f"{redirect}/?{answer}").status_code)
+
+        threading.Thread(target=go, daemon=True).start()
+
+    oauth.sign_in(CLIENT, open_browser, http=token_client(calls), wait=8)
+    idle[0].close()
+    assert codes[:3] == [400, 400, 400] and [c["code"] for c in calls] == [["RIGHT"]]
+
+
+def test_a_wrong_state_alone_never_signs_in():
+    calls: list = []
+    with pytest.raises(ClaudiosError) as e:
+        oauth.sign_in(CLIENT, fake_browser("code=X&state=WRONG"), http=token_client(calls), wait=1)
+    assert e.value.ctx["reason"] == "timeout" and calls == []
+
+
+def test_revoke_sends_the_token_in_the_body_and_reports_failures():
+    seen = []
+
+    def handler(request):
+        seen.append((str(request.url), parse_qs(request.content.decode())))
+        return httpx.Response(200 if len(seen) == 1 else 400)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    assert oauth.revoke("REFRESH", client) and not oauth.revoke("REFRESH", client)
+    assert seen[0] == (oauth.REVOKE_URL, {"token": ["REFRESH"]})
+
+
+def test_sign_out_revokes_the_refresh_token_at_google(monkeypatch):
+    revoked, done = [], threading.Event()
+    monkeypatch.setattr(oauth, "revoke", lambda token, http=None: (revoked.append(token), done.set()) and True)
+    state = Session(MemoryStore(persistent=True))
+    state.sign_out()  # nicht angemeldet: nichts zu widerrufen
+    state.set_tokens(oauth.Tokens("A", "R", time.time() + 3600), remember=True)
+    state.sign_out()
+    assert done.wait(5) and revoked == ["R"]
 
 
 def test_sign_in_times_out_can_be_cancelled_and_reports_token_errors():

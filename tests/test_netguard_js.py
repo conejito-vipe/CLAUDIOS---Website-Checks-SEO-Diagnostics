@@ -67,3 +67,63 @@ dns.lookup = async (host) => (host === "evil.example.net" ? [{address: "192.168.
 (async () => console.log(JSON.stringify([await blockedHost("evil.example.net"), await blockedHost("good.example.net"),
   await blockedHost("pinned.example.com")])))();''')
     assert json.loads(run_node(code, tmp_path)) == [True, False, False]
+
+
+@pytest.mark.skipif(NODE is None, reason="node fehlt")
+def test_the_address_rules_match_the_python_guard(tmp_path):
+    from claudios.core.guard import ip_allowed
+
+    ips = ["64:ff9b::7f00:1", "64:ff9b::808:808", "2002:7f00:1::", "2002:808:808::", "::ffff:8.8.8.8", "::ffff:7f00:1", "192.0.0.1",
+           "192.0.2.1", "198.18.0.1", "198.19.255.255", "198.20.0.1", "198.51.100.7", "203.0.113.9", "240.0.0.1", "255.255.255.255",
+           "9.255.255.255", "11.0.0.0", "2001:db8::1", "2606:4700::1111", "2a00:1450:4001:81b::200e", "ff02::1", "fec0::1", "100::1", "::2",
+           "1.1.1.1", "223.255.255.255", "100.128.0.1"]
+    assert run_js(json.dumps(ips) + ".map(privateIp)", tmp_path) == [not ip_allowed(ip) for ip in ips]
+    assert run_js('["", "x", "1.2.3", "fe80::1%eth0"].map(privateIp)', tmp_path) == [True] * 4
+
+
+@pytest.mark.skipif(NODE is None, reason="node fehlt")
+def test_a_failed_lookup_blocks_the_host(tmp_path):
+    code = ('const input = {};\n' + block("browser_probe.js") + '''
+dns.lookup = async () => { throw new Error("ENOTFOUND"); };
+(async () => console.log(JSON.stringify(await blockedHost("weg.example.net"))))();''')
+    assert json.loads(run_node(code, tmp_path)) is True
+
+
+def test_every_browser_connection_goes_through_the_guard():
+    # context.route() sieht keine Weiterleitungen: ohne den Proxy käme ein 302 auf 127.0.0.1 am lokalen Dienst an
+    for name in SCRIPTS:
+        text = (NPM / name).read_text("utf-8")
+        assert text.count(".launch(") == 1 and "proxy: guard.proxy" in text and "await startGuard(" in text, name
+
+
+@pytest.mark.skipif(NODE is None, reason="node fehlt")
+def test_the_guard_only_tunnels_to_checked_addresses(tmp_path):
+    code = ('const input = {host: "pinned.example.com", ip: "127.0.0.1"};\n' + block("browser_probe.js") + r'''
+const seen = [];
+const echo = net.createServer((s) => { s.on("error", () => {}); s.on("data", (d) => { seen.push(String(d).split("\r\n")[0]); s.write("echo"); }); });
+dns.lookup = async (host) => ({"evil.example.net": [{address: "93.184.216.34", family: 4}, {address: "10.0.0.1", family: 4}]}[host] || []);
+const ask = (port, text) => new Promise((resolve) => {
+  let out = "";
+  const s = net.connect(port, "127.0.0.1", () => s.write(text));
+  s.on("data", (d) => { out += d; if (out.endsWith("Established\r\n\r\n")) { s.write("hallo"); } if (out.includes("echo")) { s.destroy(); } });
+  s.on("error", () => {});
+  s.on("close", () => resolve(out.split("\r\n")[0]));
+});
+echo.listen(0, "127.0.0.1", async () => {
+  const local = echo.address().port;
+  const guard = await startGuard();
+  const chained = await startGuard(local);
+  const port = Number(new URL(guard.proxy.server).port);
+  const out = [];
+  for (const target of ["127.0.0.1:" + local, "localhost:" + local, "[::1]:" + local, "evil.example.net:443", "weg.example.net:443",
+    "pinned.example.com:80", "pinned.example.com:" + local]) {
+    out.push(await ask(port, "CONNECT " + target + " HTTP/1.1\r\nHost: x\r\n\r\n"));
+  }
+  out.push(await ask(port, "GET http://127.0.0.1:" + local + "/ HTTP/1.1\r\nHost: x\r\n\r\n"));
+  await ask(Number(new URL(chained.proxy.server).port), "CONNECT pinned.example.com:443 HTTP/1.1\r\nHost: x\r\n\r\n");
+  guard.stop(); chained.stop(); echo.close();
+  console.log(JSON.stringify({out, seen}));
+});''')
+    result = json.loads(run_node(code, tmp_path))
+    assert result["out"] == ["HTTP/1.1 403 Forbidden"] * 6 + ["HTTP/1.1 200 Connection Established", ""]
+    assert result["seen"] == ["hallo", "CONNECT pinned.example.com:443 HTTP/1.1"]

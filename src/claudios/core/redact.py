@@ -18,9 +18,15 @@ SECRET_PATTERNS: dict[str, re.Pattern[str]] = {
     "stripe_key": re.compile(r"\b[sr]k_live_[0-9a-zA-Z]{20,}"),
     "bearer": re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{12,}"),
 }
-_KV = re.compile(
-    r"(?i)\b(password|passwd|pwd|secret|token|api[_-]?key|authorization|client[_-]?secret)\b"
-    r"([\"']?\s*[:=]\s*[\"']?)([^\s\"'&,;<>]{3,})"
+# Name und Trennzeichen einer Angabe wie access_token=…, "dbPassword": "…". Der Name wird als Ganzes und ohne Zurücksetzen
+# gelesen (lineare Zeit), erst danach entscheidet _SECRET_NAME, ob der Wert geheim ist.
+_KEY = re.compile(r"(?<![\w-])([\w-]++)[\"']?\s*+[:=]\s*+[\"']?")
+_VALUE = re.compile(r"(?:(?i:basic|bearer|digest|negotiate)\s+)?[^\s\"'&,;<>]{3,}")
+_WORDS = r"password|passwd|passwort|pwd|secret|token|api[_-]?key|(?:private|access|secret)[_-]?key|authorization|jwt"
+_SECRET_NAME = re.compile(
+    rf"(?:(?i:{_WORDS}|sess(?:ion)?[_-]?id)(?i:s?\d*)$"          # am Ende: access_token, DB_PASSWORD, PHPSESSID, csrftoken
+    rf"|(?:^|[_-])(?i:{_WORDS})(?=[_\-\d])"                    # als eigenes Wort davor: api_key_live, token-2
+    r"|(?:Password|Passwd|Secret|Token|ApiKey)(?=[A-Z]))"      # in Binnenschreibung: accessTokenValue
 )
 # Ein Treffer darf nur am Anfang eines Zeichenlaufs beginnen (Lookbehind): sonst wäre die Suche quadratisch.
 _EMAIL = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -32,10 +38,23 @@ def mask_secret(value: str) -> str:
     return f"{value[:4]}…({len(value)})"
 
 
+def _redact_pairs(text: str) -> str:
+    out, done, pos = [], 0, 0
+    while (key := _KEY.search(text, pos)) is not None:
+        pos = key.end()
+        if not _SECRET_NAME.search(key.group(1)):
+            continue
+        value = _VALUE.match(text, pos)
+        if value is not None:
+            out += [text[done:pos], "***"]
+            done = pos = value.end()
+    return "".join(out) + text[done:]
+
+
 def redact_text(text: str) -> str:
     for name, pat in SECRET_PATTERNS.items():
         text = pat.sub(f"[REDACTED:{name}]", text)
-    text = _KV.sub(lambda m: f"{m.group(1)}{m.group(2)}***", text)
+    text = _redact_pairs(text)
     return _EMAIL.sub("[email]", text)
 
 

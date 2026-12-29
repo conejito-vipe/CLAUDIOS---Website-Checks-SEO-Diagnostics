@@ -2,6 +2,15 @@
 
 English version: [CHANGELOG.md](CHANGELOG.md)
 
+## Unveröffentlicht
+
+- **Sicherheit (Oberfläche):** Tooltips in der Ergebnisliste zeigen Text geprüfter Seiten wörtlich; vorher konnte Qt ihn als HTML deuten und Bilder laden.
+- **Sicherheit (Browserprüfungen):** Jede Verbindung der Browser läuft jetzt durch einen lokalen Filter, der auch Weiterleitungen und WebSockets prüft und nur geprüfte öffentliche Adressen verbindet, auch in Firefox und WebKit. Scheitert die Namensauflösung, wird die Anfrage gesperrt.
+- **Sicherheit (Schwärzung):** Auch zusammengesetzte Namen wie `access_token`, `DB_PASSWORD` oder `PHPSESSID` werden geschwärzt.
+- **Google-Anmeldung:** Eine fremde Anfrage mit falschem state bricht die Anmeldung nicht mehr ab; Abmelden widerruft den Zugriff auch bei Google.
+- **Werkzeuge:** Die Ausgabe externer Werkzeuge bleibt nur bis zum Limit im Speicher.
+- **Build und Workflows:** Pakete im Programm-Build und in Workflows mit Schreibrecht haben feste Versionen mit SHA256 (`tools/requirements`); Workflows behalten das Zugriffstoken nach dem Checkout nicht mehr.
+
 ## 1.1.1
 
 - **Fußzeile:** zeigt wieder die Zahl der Python-Zeilen; der Build schreibt `build_info.json`, vorher zeigte das Programm 0.

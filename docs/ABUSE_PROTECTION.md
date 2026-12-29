@@ -21,8 +21,8 @@ This document describes how CLAUDIOS prevents being used against foreign website
 ## Limits (residual risks)
 
 - **The proof and the control value are friction, not protection against a developer.** Whoever changes the source code or deletes log and control value gets around them. A fresh installation looks the same.
-- **Third-party hosts are detected, not prevented.** Chromium, Firefox, WebKit and ZAP resolve their names themselves. A change in the middle of a run is only detected afterwards; the access has then already happened.
-- **In the ZAP run and the Firefox/WebKit run the target host is not pinned to the verified IP.** Only the check before and after the run applies.
+- **ZAP resolves third-party names itself.** Browser connections run through a local filter (`startGuard` in the browser scripts) that connects only to the public address it has just checked, also after redirects and for WebSockets. In the ZAP run the filter only checks the name before it hands the connection to ZAP, which resolves it again: a name that changes in between is detected afterwards (`BRW-FRN-001`), not prevented.
+- **The target host is not pinned to the IP verified by the gatekeeper in the ZAP run and in the Firefox/WebKit run** (Chromium is pinned). Firefox and WebKit still reach only public addresses, checked by the filter; in addition the resolution is checked before and after the run (`core/rebind.py`).
 - **The budget does not count the ZAP daemon itself**, only the browser script through ZAP.
 - **A rejected tool run shows as `skipped:tool_failed`.** The reason (`budget`) appears only in the log.
 - **Unverified on Windows:** writing the control value to the Credential Manager. The ZAP interface `core/view/hosts` was verified on Linux.

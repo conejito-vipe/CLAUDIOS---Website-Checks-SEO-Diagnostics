@@ -11,7 +11,7 @@ import secrets
 import threading
 import time
 from dataclasses import dataclass, field
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 import httpx
@@ -20,6 +20,7 @@ from ..core.errors import ClaudiosError, ErrorCode as E
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
+REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 HOST = "127.0.0.1"
 SCHEME = "http"
@@ -72,6 +73,8 @@ def auth_url(client: Client, redirect_uri: str, challenge: str, state: str) -> s
 
 
 class _Handler(BaseHTTPRequestHandler):
+    timeout = 10  # eine Verbindung ohne Anfrage hält die Anmeldung nicht auf
+
     def do_GET(self) -> None:  # noqa: N802 (Name von der Basisklasse)
         parts = urlsplit(self.path)
         query = parse_qs(parts.query)
@@ -80,9 +83,12 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
             return
-        if query.get("state", [""])[0] != server.expected_state:
-            server.result = {"error": "state mismatch"}
-        elif "error" in query:
+        if not secrets.compare_digest(query.get("state", [""])[0].encode(), server.expected_state.encode()):
+            self.send_response(400)  # fremde Anfrage: ablehnen und weiter auf die echte Rückkehr warten
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if "error" in query:
             server.result = {"error": query["error"][0][:40]}
         else:
             server.result = {"code": query["code"][0]}
@@ -144,12 +150,23 @@ def refresh_access(client: Client, refresh_token: str, http: httpx.Client | None
         "client_id": client.client_id, "client_secret": client.client_secret})
 
 
+def revoke(token: str, http: httpx.Client | None = None) -> bool:
+    """Widerruft den Zugriff bei Google. False, wenn das nicht geklappt hat (zum Beispiel ohne Netz)."""
+    try:
+        if http is not None:
+            return http.post(REVOKE_URL, data={"token": token}).status_code == 200
+        with httpx.Client(timeout=10.0, trust_env=False) as own:
+            return own.post(REVOKE_URL, data={"token": token}).status_code == 200
+    except httpx.HTTPError:
+        return False
+
+
 def sign_in(client: Client, open_browser, *, http: httpx.Client | None = None, wait: float = WAIT_SECONDS,
             cancel: threading.Event | None = None) -> Tokens:
     """Öffnet die Google-Anmeldung im Browser und wartet einmalig auf die Rückkehr auf 127.0.0.1."""
     verifier, challenge = pkce_pair()
     state = secrets.token_urlsafe(24)
-    server = HTTPServer((HOST, 0), _Handler)
+    server = ThreadingHTTPServer((HOST, 0), _Handler)
     server.expected_state, server.result = state, None
     try:
         redirect = f"{SCHEME}://{HOST}:{server.server_address[1]}"
