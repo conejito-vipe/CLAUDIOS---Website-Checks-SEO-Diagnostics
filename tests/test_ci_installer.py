@@ -21,7 +21,16 @@ def test_installer_asks_before_update_repair_or_downgrade_but_never_when_silent(
         assert f"german.{key}=" in ISS and f"english.{key}=" in ISS
     code = ISS.split("InitializeSetup", 1)[1]
     assert code.index("WizardSilent") < code.index("MsgBox")  # stilles Update (im Programm) fragt nie nach
-    assert "_internal" in ISS.split("\n[InstallDelete]", 1)[1].split("\n[", 1)[0]
+    # Framework 0.3.16: _internal nie vorab löschen, sonst startet das Programm nach einem abgebrochenen Update nicht mehr
+    assert 'Name: "{app}\\_internal"' not in ISS
+
+
+def test_the_release_workflow_installs_only_locked_packages_and_never_overwrites_a_published_release():
+    text = (ROOT / ".github" / "workflows" / "release.yml").read_text("utf-8")
+    installs = [line.split("pip install", 1)[1] for line in text.splitlines() if "pip install" in line and not line.lstrip().startswith("#")]
+    allowed = ("--require-hashes -r tools/requirements/build.txt", "--no-deps --no-build-isolation -e .", "-q pytest")  # pytest: schon gesperrt da
+    assert installs and all(line.strip().startswith(allowed) for line in installs), installs
+    assert "wird nie überschrieben" in text and "innosetup --version=" in text
 
 
 def test_download_with_a_wrong_checksum_aborts_the_workflow_step():

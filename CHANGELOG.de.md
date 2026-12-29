@@ -11,6 +11,7 @@ English version: [CHANGELOG.md](CHANGELOG.md)
 - **Werkzeuge:** Die Ausgabe externer Werkzeuge bleibt nur bis zum Limit im Speicher.
 - **Build und Workflows:** Pakete im Programm-Build und in Workflows mit Schreibrecht haben feste Versionen mit SHA256 (`tools/requirements`); Workflows behalten das Zugriffstoken nach dem Checkout nicht mehr.
 - **Repository:** Das Spiegeln von vnu markiert sein Release nicht mehr als neuestes (dort sucht der Updater); der Website-Workflow behält Zeilenenden; das deutsche Fehlerformular ist wieder gültig.
+- **CONEJITO Framework 0.3.19:** Der Windows-Installer lässt sich wieder bauen (Fehler in der gemeinsamen Vorlage seit 0.3.15); der Release-Workflow installiert nur Pakete mit fester Version und SHA256, nutzt eine feste Inno-Setup-Version und überschreibt nie ein veröffentlichtes Release.
 
 ## 1.1.1
 

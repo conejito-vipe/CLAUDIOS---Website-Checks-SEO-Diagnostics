@@ -1,2 +1,6 @@
 # Alles, was ins gebaute Programm kommt (pyproject.toml mit gui) und PyInstaller
 pyinstaller>=6.10
+# Werkzeuge des Release-Workflows (app.toml [release] lock) und zum Installieren ohne Build-Isolation
+pip
+setuptools>=68
+pillow
