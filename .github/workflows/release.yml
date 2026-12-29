@@ -73,7 +73,7 @@ jobs:
           test -f "dist/${APP}_v${{ steps.v.outputs.version }}.zip"
           python conejito_fw_release/release_tools.py check RELEASE_NOTES.md CHANGELOG.md
           python -c "import sys; from conejito_fw.core import projekt; p=projekt.check_repo('.'); print(*p, sep='\\n'); sys.exit(1 if p else 0)"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
           retention-days: 1                      # nur Übergabe zwischen den Jobs; die Dateien liegen danach im Release
@@ -131,7 +131,7 @@ jobs:
           Start-Sleep -Seconds 3
           if ($u.ExitCode -ne 0) { throw "Deinstallation fehlgeschlagen (Code $($u.ExitCode))" }
           if (Test-Path "$dir\$($env:APP).exe") { throw "Programmdatei blieb nach der Deinstallation übrig" }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows
           retention-days: 1                      # nur Übergabe zwischen den Jobs; die Dateien liegen danach im Release
@@ -179,7 +179,7 @@ jobs:
           zip="dist-exe/${APP}_v${v}_Mac.zip"
           rm -f "$zip"
           ditto -c -k --keepParent "dist-exe/_work/dist/${APP}.app" "$zip"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mac
           retention-days: 1                      # nur Übergabe zwischen den Jobs; die Dateien liegen danach im Release
