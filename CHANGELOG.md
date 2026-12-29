@@ -11,6 +11,7 @@ Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 - **Tools:** the output of external tools is kept in memory only up to the limit.
 - **Build and workflows:** packages in the program build and in workflows with write access have fixed versions with SHA256 (`tools/requirements`); workflows no longer keep the access token after checkout.
 - **Repository:** mirroring vnu no longer marks its release as the latest one (the updater looks there); the website workflow keeps line endings; the German bug report form is valid again.
+- **CONEJITO Framework 0.3.19:** the Windows installer builds again (error in the shared template since 0.3.15); the release workflow installs only packages with fixed versions and SHA256, uses a fixed Inno Setup version and never overwrites a published release.
 
 ## 1.1.1
 
